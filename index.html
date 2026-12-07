@@ -1387,6 +1387,88 @@
     .bv-sidebadge.R { display:block; background:#0c4a6e; color:#38bdf8; border:3px solid #38bdf8; }
     .bv-sidebadge.L { display:block; background:#831843; color:#f472b6; border:3px solid #f472b6; }
     .big-view.wide .bv-sidebadge { font-size:clamp(16px,6vh,36px); }
+
+
+    /* Dark theme */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #0b1220;
+      --bg-card: #111c2e;
+      --bg-subtle: #1b2940;
+      --bg-dark: #020617;
+      --text-main: #e5edf7;
+      --text-muted: #b5c2d3;
+      --text-soft: #91a2b8;
+      --border-light: #29384e;
+      --border-med: #3a4b63;
+      --teal-soft: #103b3a;
+      --teal-border: #176b66;
+      --amber-soft: #3b2b12;
+      --amber-border: #76531c;
+      --emerald-soft: #10372e;
+      --emerald-border: #17634d;
+      --indigo-soft: #24264b;
+      --indigo-border: #454887;
+      --rose-soft: #3b1c2a;
+      --rose-border: #79334c;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.28);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.32);
+      --shadow-top: 0 -4px 18px rgba(0,0,0,.32);
+    }
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .ex-card,
+    html[data-theme="dark"] .routine-card,
+    html[data-theme="dark"] .modal-sheet,
+    html[data-theme="dark"] .install-help .sheet {
+      background-color: var(--bg-card); color: var(--text-main);
+    }
+    html[data-theme="dark"] .app-header { background: rgba(11,18,32,.96); }
+    html[data-theme="dark"] .bottom-bar { background: rgba(17,28,46,.97); border-color: var(--border-light); }
+    html[data-theme="dark"] .sim-bar,
+    html[data-theme="dark"] .drawer-body,
+    html[data-theme="dark"] .segmented-switch,
+    html[data-theme="dark"] .pad-clock-box,
+    html[data-theme="dark"] .rest-clock,
+    html[data-theme="dark"] .routine-active-preview,
+    html[data-theme="dark"] .routine-timer-strip,
+    html[data-theme="dark"] .cue-item,
+    html[data-theme="dark"] .recomp-strip,
+    html[data-theme="dark"] .fasting-banner {
+      background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-light);
+    }
+    html[data-theme="dark"] .week-tab,
+    html[data-theme="dark"] .day-btn,
+    html[data-theme="dark"] .choice-btn,
+    html[data-theme="dark"] .set-btn,
+    html[data-theme="dark"] .w-pill,
+    html[data-theme="dark"] .r-step-btn,
+    html[data-theme="dark"] .btn-pill,
+    html[data-theme="dark"] .btn-secondary,
+    html[data-theme="dark"] .stepper-btn,
+    html[data-theme="dark"] .sr-btn {
+      background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-med);
+    }
+    html[data-theme="dark"] .week-tab.active,
+    html[data-theme="dark"] .day-btn.active { background-color: #134e4a; color: #ecfdf5; border-color: #0f766e; }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea { background: var(--bg-subtle); color: var(--text-main); border-color: var(--border-med); }
+    html[data-theme="dark"] .focus-title,
+    html[data-theme="dark"] .ex-name,
+    html[data-theme="dark"] .drawer-title,
+    html[data-theme="dark"] .section-head,
+    html[data-theme="dark"] .param-label,
+    html[data-theme="dark"] .r-step-title { color: var(--text-main); }
+    html[data-theme="dark"] .focus-desc,
+    html[data-theme="dark"] .ex-cue,
+    html[data-theme="dark"] .param-hint,
+    html[data-theme="dark"] .drawer-sub,
+    html[data-theme="dark"] .r-step-sub,
+    html[data-theme="dark"] .install-help ol { color: var(--text-muted); }
+    html[data-theme="dark"] .install-help .sheet { border: 1px solid var(--border-light); }
+    html[data-theme="dark"] .big-view { background: #020617; color: #f8fafc; }
+    html[data-theme="dark"] .toast { background: #24344b; color: #f8fafc; }
   </style>
 </head>
 <body>
@@ -1403,6 +1485,10 @@
           <p class="brand-sub" id="subHeaderText">Age 39 • 167 cm • 78 kg Recomp • 6/8/10 kg</p>
         </div>
         <div class="header-actions">
+          <button type="button" id="btnThemeToggle" class="btn-pill" aria-label="Switch to dark mode" aria-pressed="false">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Dark</span>
+          </button>
           <button type="button" id="btnRamadanMode" class="btn-pill" aria-pressed="false">
             <span>🌙</span>
             <span id="ramadanBtnText">Ramadan Mode</span>
@@ -4264,5 +4350,30 @@
       sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.classList.remove('show'); });
     })();
   </script>
+
+<script>
+(function () {
+  const root = document.documentElement;
+  const button = document.getElementById('btnThemeToggle');
+  const icon = document.getElementById('themeIcon');
+  const label = document.getElementById('themeText');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  let theme = 'light';
+  try { theme = localStorage.getItem('atpTheme') || 'light'; } catch (e) {}
+  function applyTheme(nextTheme) {
+    theme = nextTheme === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', theme);
+    const dark = theme === 'dark';
+    icon.textContent = dark ? '☀️' : '🌙';
+    label.textContent = dark ? 'Light' : 'Dark';
+    button.setAttribute('aria-pressed', String(dark));
+    button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    if (meta) meta.setAttribute('content', dark ? '#0b1220' : '#0f766e');
+    try { localStorage.setItem('atpTheme', theme); } catch (e) {}
+  }
+  applyTheme(theme);
+  button.addEventListener('click', function () { applyTheme(theme === 'dark' ? 'light' : 'dark'); });
+})();
+</script>
 </body>
 </html>

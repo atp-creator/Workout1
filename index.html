@@ -12,7 +12,56 @@
   <title>ATP Daily Workout &amp; Bodimax Companion</title>
   <!-- Inline SVG App Icon & Favicon (Zero External Assets Required for GitHub Pages) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Crect x='18' y='29' width='28' height='6' rx='2' fill='%23f8fafc'/%3E%3Crect x='11' y='21' width='8' height='22' rx='3' fill='%23fbbf24'/%3E%3Crect x='45' y='21' width='8' height='22' rx='3' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f766e'/%3E%3Crect x='50' y='82' width='80' height='16' rx='6' fill='%23f8fafc'/%3E%3Crect x='30' y='58' width='22' height='64' rx='8' fill='%23fbbf24'/%3E%3Crect x='128' y='58' width='22' height='64' rx='8' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f766e'/%3E%3Crect x='50' y='82' width='80' height='16' rx='6' fill='%23f8fafc'/%3E%3Crect x='30' y='58' width='22' height='64' rx='8' fill='%23fbbf24'/%3E%3Crect x='128' y='58' width='22' height='64' rx='8' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <script>
+    /* Self-generated PWA manifest + icons (no extra files needed) */
+    (function () {
+      function icon(size, maskable) {
+        var c = document.createElement('canvas'); c.width = c.height = size;
+        var x = c.getContext('2d'), k = maskable ? 0.62 : 1, u = size / 64;
+        function rr(px, py, w, h, r, col) {
+          var X = size / 2 + (px * u - size / 2) * k, Y = size / 2 + (py * u - size / 2) * k;
+          var W = w * u * k, H = h * u * k, R = r * u * k;
+          x.fillStyle = col; x.beginPath();
+          x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R);
+          x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); x.fill();
+        }
+        if (maskable) { x.fillStyle = '#0f766e'; x.fillRect(0, 0, size, size); }
+        else rr(0, 0, 64, 64, 16, '#0f766e');
+        if (maskable) { /* keep full-bleed bg, draw glyph via scaled helper */ }
+        rr(18, 29, 28, 6, 2, '#f8fafc'); rr(11, 21, 8, 22, 3, '#fbbf24'); rr(45, 21, 8, 22, 3, '#fbbf24');
+        return c.toDataURL('image/png');
+      }
+      try {
+        var i192 = icon(192, false), i512 = icon(512, false), m512 = icon(512, true);
+        var base = location.href.split('#')[0].split('?')[0];
+        var manifest = {
+          name: 'ATP Daily Workout & Bodimax Companion', short_name: 'ATP Workout',
+          description: 'Daily dumbbell workout and Bodimax running pad companion.',
+          start_url: base, scope: base.replace(/[^\/]*$/, ''), display: 'standalone', orientation: 'portrait',
+          background_color: '#f8fafc', theme_color: '#0f766e',
+          icons: [
+            { src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: m512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        };
+        var link = document.createElement('link'); link.rel = 'manifest';
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+        document.head.appendChild(link);
+        document.addEventListener('DOMContentLoaded', function () {
+          var a = document.getElementById('appleIcon'); if (a) a.href = i192;
+        });
+      } catch (e) {}
+    })();
+
+    /* Install prompt capture (must be registered early) */
+    window.__deferredInstall = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); window.__deferredInstall = e;
+      document.dispatchEvent(new Event('install-ready'));
+    });
+  </script>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & BASE RESET (100% SELF-CONTAINED, GITHUB PAGES READY)
@@ -1282,6 +1331,23 @@
     .hidden {
       display: none !important;
     }
+
+    /* Install banner */
+    .install-banner { display:none; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--radius-md);
+      background:var(--teal-soft); border:1px solid var(--teal-border); }
+    .install-banner.show { display:flex; }
+    .install-banner .ib-text { flex:1; font-size:12px; font-weight:700; color:var(--teal-hover); line-height:1.3; }
+    .install-banner .ib-text small { display:block; font-weight:600; color:var(--text-soft); font-size:11px; }
+    .install-banner .btn-primary { min-height:40px; padding:0 14px; white-space:nowrap; }
+    .install-banner .ib-close { min-height:32px; width:32px; color:var(--text-soft); font-size:16px; }
+    .install-help { display:none; position:fixed; inset:0; z-index:100; background:rgba(15,23,42,.55);
+      align-items:flex-end; justify-content:center; }
+    .install-help.show { display:flex; }
+    .install-help .sheet { background:#fff; width:100%; max-width:520px; border-radius:20px 20px 0 0;
+      padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px)); box-shadow:var(--shadow-top); }
+    .install-help h3 { margin:0 0 8px; font-size:16px; }
+    .install-help ol { margin:0 0 12px; padding-left:20px; color:var(--text-muted); font-size:13.5px; }
+    .install-help li { margin-bottom:6px; }
   </style>
 </head>
 <body>
@@ -1307,6 +1373,15 @@
             <span>Reset Today</span>
           </button>
         </div>
+      </div>
+
+
+      <!-- Install App banner -->
+      <div class="install-banner" id="installBanner">
+        <div class="ib-text">📲 Install ATP Workout
+          <small>Add to your home screen &bull; works offline</small></div>
+        <button type="button" class="btn-primary" id="btnInstallApp">⬇ Install</button>
+        <button type="button" class="ib-close" id="btnInstallDismiss" aria-label="Dismiss">✕</button>
       </div>
 
       <!-- Row 2: 4-Week Periodization Selector + Next Week + Deload -->
@@ -1690,6 +1765,13 @@
   <!-- Toast Feedback -->
   <div class="toast" id="toastBanner">Updated!</div>
 
+    <div class="install-help" id="installHelp">
+    <div class="sheet">
+      <h3>Install ATP Workout</h3>
+      <div id="installSteps"></div>
+      <button type="button" class="btn-primary" id="btnInstallHelpClose" style="width:100%;min-height:44px;">Got it</button>
+    </div>
+  </div>
   <script>
     /* ==========================================================================
        1. SAFE LOCAL STORAGE & WEB AUDIO SYNTHESIZER (ZERO EXTERNAL URLS)
@@ -3713,6 +3795,49 @@
     } else {
       initApp();
     }
+  
+    /* ===== Install App button ===== */
+    (function () {
+      var banner = document.getElementById('installBanner');
+      var btn = document.getElementById('btnInstallApp');
+      var sheet = document.getElementById('installHelp');
+      var steps = document.getElementById('installSteps');
+      var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      var ua = navigator.userAgent || '';
+      var isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var dismissed = false;
+      try { dismissed = sessionStorage.getItem('atpInstallDismissed') === '1'; } catch (e) {}
+
+      function show() { if (!standalone && !dismissed) banner.classList.add('show'); }
+      if (!standalone) show();
+      document.addEventListener('install-ready', show);
+
+      window.addEventListener('appinstalled', function () {
+        window.__deferredInstall = null; banner.classList.remove('show');
+        if (typeof showToast === 'function') showToast('App installed ✓');
+      });
+
+      function help() {
+        steps.innerHTML = isIOS
+          ? '<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li></ol>'
+          : '<ol><li>Open this page in <b>Chrome</b> (not inside another app).</li><li>Tap the <b>⋮ menu</b> at the top right.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>';
+        sheet.classList.add('show');
+      }
+
+      btn.addEventListener('click', function () {
+        var p = window.__deferredInstall;
+        if (p) {
+          p.prompt();
+          p.userChoice.then(function () { window.__deferredInstall = null; banner.classList.remove('show'); });
+        } else { help(); }
+      });
+      document.getElementById('btnInstallDismiss').addEventListener('click', function () {
+        banner.classList.remove('show'); dismissed = true;
+        try { sessionStorage.setItem('atpInstallDismissed', '1'); } catch (e) {}
+      });
+      document.getElementById('btnInstallHelpClose').addEventListener('click', function () { sheet.classList.remove('show'); });
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.classList.remove('show'); });
+    })();
   </script>
 </body>
 </html>

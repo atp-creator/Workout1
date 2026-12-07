@@ -1382,6 +1382,11 @@
     .bv-phase.rest { color:#60a5fa; } .bv-phase.ready { color:#fbbf24; } .bv-phase.prep { color:#a78bfa; } .bv-phase.done { color:#34d399; }
     .bv-ctrls { grid-template-columns:repeat(3,1fr) !important; }
     .big-view.wide .bv-ctrls { grid-template-columns:repeat(3,1fr) !important; }
+    .bv-sidebadge { text-align:center; font-weight:900; font-size:clamp(20px,6.5vw,44px); line-height:1.1; min-height:1.1em;
+      padding:6px 10px; margin-bottom:6px; border-radius:14px; display:none; }
+    .bv-sidebadge.R { display:block; background:#0c4a6e; color:#38bdf8; border:3px solid #38bdf8; }
+    .bv-sidebadge.L { display:block; background:#831843; color:#f472b6; border:3px solid #f472b6; }
+    .big-view.wide .bv-sidebadge { font-size:clamp(16px,6vh,36px); }
   </style>
 </head>
 <body>
@@ -1810,6 +1815,7 @@
     </div>
     <div class="bv-stage"><svg id="bvSvg" viewBox="0 0 180 140"></svg></div>
     <div class="bv-side">
+      <div class="bv-sidebadge" id="bvSideBadge"></div>
       <div class="bv-phase" id="bvPhase">LOWER</div>
       <div class="bv-count" id="bvCount">3</div>
     </div>
@@ -2346,7 +2352,9 @@
     let padRuntime = {
       elapsedSec: 0,
       intervalId: null,
-      running: false
+      running: false,
+      startedAt: null,
+      startElapsedSec: 0
     };
 
     let warmRuntime = {
@@ -2362,6 +2370,37 @@
       intervalId: null,
       running: false
     };
+
+    // Keep the display awake during active workout timers. Browsers may release
+    // a Wake Lock when the page is hidden; reacquire it when the app returns.
+    let appWakeLock = null;
+    let appKeepAwake = false;
+    async function requestAppWakeLock() {
+      try {
+        if ('wakeLock' in navigator && document.visibilityState === 'visible' && !appWakeLock) {
+          appWakeLock = await navigator.wakeLock.request('screen');
+          appWakeLock.addEventListener('release', () => { appWakeLock = null; });
+        }
+      } catch (e) { /* Unsupported or blocked by the browser/device. */ }
+    }
+    function releaseAppWakeLockIfIdle() {
+      if (appKeepAwake) return; // Once the user starts using the app, keep the screen on.
+      const active = restRuntime.status === 'running' || tempoRuntime.active || padRuntime.running ||
+        warmRuntime.running || coolRuntime.running || (typeof guided !== 'undefined' && guided.playing);
+      if (!active && appWakeLock) { appWakeLock.release().catch(() => {}); appWakeLock = null; }
+    }
+    document.addEventListener('pointerdown', () => {
+      appKeepAwake = true;
+      requestAppWakeLock();
+    }, { once: true, passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        requestAppWakeLock();
+        if (typeof updatePadUI === 'function') updatePadUI();
+        if (typeof updateWarmCoolUI === 'function') updateWarmCoolUI();
+        if (typeof updateRestUI === 'function') updateRestUI();
+      }
+    });
 
     function formatMMSS(totalSec) {
       const s = Math.max(0, Math.floor(totalSec));
@@ -2380,6 +2419,7 @@
 
     // --- Rest Timer Functions ---
     function startRestTimer(seconds) {
+      requestAppWakeLock();
       clearInterval(restRuntime.intervalId);
       if (typeof seconds === 'number') {
         restRuntime.secondsLeft = seconds;
@@ -2414,6 +2454,7 @@
       if (restRuntime.status === 'running') {
         restRuntime.status = 'paused';
       }
+      releaseAppWakeLockIfIdle();
       updateRestUI();
     }
 
@@ -2469,11 +2510,13 @@
         clearInterval(tempoRuntime.intervalId);
         tempoRuntime.intervalId = null;
         tempoRuntime.active = false;
+        releaseAppWakeLockIfIdle();
         btn.classList.remove('active');
         updateRestUI();
         return;
       }
       tempoRuntime.active = true;
+      requestAppWakeLock();
       tempoRuntime.tick = 0;
       btn.classList.add('active');
       SoundFX.beep(440, 0.08);
@@ -2491,6 +2534,7 @@
 
     // --- Bodimax Running Pad Timer ---
     function startPadTimer() {
+      requestAppWakeLock();
       const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
       if (rec.padMode === 'off' || rec.padDuration <= 0) {
         showToast('Enable Bodimax Pad in Settings first');
@@ -2502,11 +2546,13 @@
         padRuntime.elapsedSec = 0;
       }
       padRuntime.running = true;
+      padRuntime.startElapsedSec = padRuntime.elapsedSec;
+      padRuntime.startedAt = Date.now();
       SoundFX.beep(520, 0.09);
       updatePadUI();
 
       padRuntime.intervalId = setInterval(() => {
-        padRuntime.elapsedSec += 1;
+        padRuntime.elapsedSec = padRuntime.startElapsedSec + Math.floor((Date.now() - padRuntime.startedAt) / 1000);
         const r = getDayRecord(appState.selectedWeek, appState.selectedDay);
         const maxSec = r.padDuration * 60;
 
@@ -2535,7 +2581,12 @@
     function pausePadTimer() {
       clearInterval(padRuntime.intervalId);
       padRuntime.intervalId = null;
+      if (padRuntime.running && padRuntime.startedAt) {
+        padRuntime.elapsedSec = padRuntime.startElapsedSec + Math.floor((Date.now() - padRuntime.startedAt) / 1000);
+      }
       padRuntime.running = false;
+      padRuntime.startedAt = null;
+      releaseAppWakeLockIfIdle();
       updatePadUI();
     }
 
@@ -2595,6 +2646,7 @@
 
     // --- 4-Min Dynamic Warm-Up Timer ---
     function startWarmTimer() {
+      requestAppWakeLock();
       if (warmRuntime.running) return;
       warmRuntime.running = true;
       SoundFX.beep(520, 0.09);
@@ -2631,6 +2683,7 @@
       clearInterval(warmRuntime.intervalId);
       warmRuntime.intervalId = null;
       warmRuntime.running = false;
+      releaseAppWakeLockIfIdle();
       updateWarmCoolUI();
     }
 
@@ -2665,6 +2718,7 @@
 
     // --- 3-Min Post-Session Cool-Down Timer ---
     function startCoolTimer() {
+      requestAppWakeLock();
       if (coolRuntime.running) return;
       coolRuntime.running = true;
       SoundFX.beep(520, 0.09);
@@ -2701,6 +2755,7 @@
       clearInterval(coolRuntime.intervalId);
       coolRuntime.intervalId = null;
       coolRuntime.running = false;
+      releaseAppWakeLockIfIdle();
       updateWarmCoolUI();
     }
 
@@ -3066,7 +3121,60 @@
 
     function lerp(a, b, t) { return a + (b - a) * t; }
 
-    function buildSvgPose(arch, alpha, isModal, big) {
+    /* ===== Left / Right side system ===== */
+    const SIDE_PT = { one_arm_row:'ha', lunge:'kn', split_squat:'kn', bicep_curl:'ha', hammer_curl:'ha', russian_twist:'ha',
+      dead_bug:'ha', rdl:'kn', calf_raise:'an', plank:'ha', wu_march:'kn', cd_chest:'ha', cd_hamstring:'kn' };
+    const SIDE_COL = { R: '#38bdf8', L: '#f472b6' };
+
+    // mode: 'set' = all reps on one side, then switch | 'alt' = sides alternate every rep | 'half' = timed, first half R, second half L
+    function sideSpecFor(arch, name) {
+      const n = name || '';
+      const W = (R, L) => (side) => side === 'R' ? R : L;
+      switch (arch) {
+        case 'one_arm_row': return /renegade/i.test(n)
+          ? { mode: 'alt', text: W('RIGHT ARM ROWS', 'LEFT ARM ROWS') }
+          : { mode: 'set', text: W('RIGHT ARM ROWS', 'LEFT ARM ROWS') };
+        case 'split_squat': return { mode: 'set', text: W('RIGHT LEG FORWARD', 'LEFT LEG FORWARD') };
+        case 'lunge': return { mode: 'alt', text: W('RIGHT LEG STEPS BACK', 'LEFT LEG STEPS BACK') };
+        case 'bicep_curl': return /alternating/i.test(n) ? { mode: 'alt', text: W('RIGHT ARM CURLS', 'LEFT ARM CURLS') } : null;
+        case 'hammer_curl': return /cross-body/i.test(n) ? { mode: 'alt', text: W('RIGHT ARM CURLS', 'LEFT ARM CURLS') } : null;
+        case 'russian_twist': return { mode: 'alt', text: W('TWIST TO RIGHT', 'TWIST TO LEFT') };
+        case 'dead_bug': return { mode: 'alt', text: W('RIGHT ARM + LEFT LEG', 'LEFT ARM + RIGHT LEG') };
+        case 'rdl': return /single-leg|staggered/i.test(n) ? { mode: 'set', text: W('STAND ON RIGHT LEG', 'STAND ON LEFT LEG') } : null;
+        case 'calf_raise': return /single-leg/i.test(n) ? { mode: 'set', text: W('RIGHT LEG', 'LEFT LEG') } : null;
+        case 'plank': return /tap/i.test(n) ? { mode: 'alt', text: W('TAP RIGHT HAND', 'TAP LEFT HAND') } : null;
+        case 'wu_march': return { mode: 'alt', text: W('RIGHT KNEE UP', 'LEFT KNEE UP') };
+        case 'cd_chest': return { mode: 'half', text: W('RIGHT ARM ON WALL', 'LEFT ARM ON WALL') };
+        case 'cd_hamstring': return { mode: 'half', text: W('RIGHT LEG FORWARD', 'LEFT LEG FORWARD') };
+        default: return null;
+      }
+    }
+
+    function wrapSide(markup, side, p, arch) {
+      if (!side) return markup;
+      const pt = p[SIDE_PT[arch] || 'ha'] || p.ha;
+      const col = SIDE_COL[side];
+      const flip = side === 'L';
+      const x = flip ? 180 - pt[0] : pt[0];
+      const y = pt[1];
+      const ty = Math.max(13, y - 28);
+      const body = flip ? `<g transform="translate(180,0) scale(-1,1)">${markup}</g>` : markup;
+      return body +
+        `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="${col}" stroke-width="3.5"/>` +
+        `<line x1="${x}" y1="${y - 15}" x2="${x}" y2="${ty + 11}" stroke="${col}" stroke-width="2.5"/>` +
+        `<circle cx="${x}" cy="${ty}" r="11" fill="${col}"/>` +
+        `<text x="${x}" y="${ty + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a" font-family="Arial,sans-serif">${side}</text>`;
+    }
+
+    // Side for a given elapsed time in endless preview (modal / single big view)
+    function previewSide(arch, name, simSec) {
+      const sd = sideSpecFor(arch, name);
+      if (!sd) return { side: null, text: '' };
+      const side = (Math.floor(simSec / 5) % 2 === 0) ? 'R' : 'L';
+      return { side, text: sd.text(side) };
+    }
+
+    function buildSvgPose(arch, alpha, isModal, big, side) {
       const spec = POSES[arch] || POSES.floor_press;
       const e = alpha < 0.5 ? 2 * alpha * alpha : 1 - Math.pow(-2 * alpha + 2, 2) / 2;
       const p = {};
@@ -3127,7 +3235,7 @@
                   </g>`;
       }
 
-      return `
+      const bodyMarkup = `
         ${propSvg}
         ${backLeg}
         ${supportArm}
@@ -3138,6 +3246,7 @@
         <circle cx="${p.head[0]}" cy="${p.head[1]}" r="${big ? 11 : (isModal ? 8.5 : 9.5)}" fill="${strokeMain}"/>
         ${dbProp}
       `;
+      return wrapSide(bodyMarkup, side, p, arch);
     }
 
     let modalRuntime = {
@@ -3151,6 +3260,7 @@
     function openFormModal(exObj, exSt) {
       modalRuntime.open = true;
       modalRuntime.arch = exObj.arch || 'floor_press';
+      modalRuntime.name = exObj.name || exObj.title || '';
       modalRuntime.playing = true;
       modalRuntime.simSec = 0;
 
@@ -3183,15 +3293,18 @@
       const list = (WEEKS[wk] && WEEKS[wk].workouts[day]) ? WEEKS[wk].workouts[day] : [];
       const steps = [];
       if (appState.includePrepBlocks) {
-        WARMUP_STEPS.forEach((w, k) => steps.push({ kind: 'prep', label: 'WARM-UP', name: w.title, sub: 'Warm-up ' + (k + 1) + '/' + WARMUP_STEPS.length, arch: w.arch, dur: w.sec, mark: ['warm', w.id] }));
+        WARMUP_STEPS.forEach((w, k) => steps.push({ kind: 'prep', label: 'WARM-UP', name: w.title, sub: 'Warm-up ' + (k + 1) + '/' + WARMUP_STEPS.length, arch: w.arch, dur: w.sec, sd: sideSpecFor(w.arch, w.title), mark: ['warm', w.id] }));
       }
       list.forEach((ex, exIdx) => {
         const st = rec.exState[ex.id];
         if (!st) return;
         for (let sIdx = 0; sIdx < st.sets; sIdx++) {
           const load = st.weight + ' kg ' + (ex.dual ? 'pair' : 'single');
-          steps.push({ kind: 'set', name: ex.name, sub: 'Set ' + (sIdx + 1) + '/' + st.sets + ' • ' + load + ' • ' + st.reps + ' reps',
-            arch: ex.arch, reps: st.reps, dur: 5 + st.reps * 5, mark: ['set', ex.id, sIdx] });
+          const sd = sideSpecFor(ex.arch, ex.name);
+          const perSide = sd && sd.mode === 'set';
+          steps.push({ kind: 'set', name: ex.name,
+            sub: 'Set ' + (sIdx + 1) + '/' + st.sets + ' • ' + load + ' • ' + st.reps + (perSide ? ' reps EACH side' : ' reps'),
+            arch: ex.arch, reps: st.reps, sd, perSide, dur: 5 + (perSide ? st.reps * 10 + 4 : st.reps * 5), mark: ['set', ex.id, sIdx] });
           const isLastSet = sIdx === st.sets - 1;
           const nextEx = list[exIdx + 1];
           const isVeryLast = isLastSet && !nextEx;
@@ -3204,7 +3317,7 @@
       });
       if (appState.includePrepBlocks) {
         steps.push({ kind: 'rest', name: 'Up next: Cool-Down', sub: 'Catch your breath', arch: COOLDOWN_STEPS[0].arch, dur: 15 });
-        COOLDOWN_STEPS.forEach((c, k) => steps.push({ kind: 'prep', label: 'COOL-DOWN', name: c.title, sub: 'Cool-down ' + (k + 1) + '/' + COOLDOWN_STEPS.length, arch: c.arch, dur: c.sec, mark: ['cool', c.id] }));
+        COOLDOWN_STEPS.forEach((c, k) => steps.push({ kind: 'prep', label: 'COOL-DOWN', name: c.title, sub: 'Cool-down ' + (k + 1) + '/' + COOLDOWN_STEPS.length, arch: c.arch, dur: c.sec, sd: sideSpecFor(c.arch, c.title), mark: ['cool', c.id] }));
       }
       return steps;
     }
@@ -3230,6 +3343,7 @@
     }
 
     function startGuidedWorkout() {
+      requestAppWakeLock();
       const steps = buildGuidedSteps();
       if (!steps.length) { showToast('Rest day — no workout to start'); return; }
       try { SoundFX.ensure(); } catch (e) {}
@@ -3260,21 +3374,45 @@
       if (st.kind === 'prep') {
         const m = guided.t % 5;
         const alpha = m < 3 ? m / 3 : (m < 4 ? 1 : 1 - (m - 4));
-        return { name: st.name, sub: st.sub, phase: st.label, cls: 'prep', count: formatMMSS(left), rep: prog, alpha, arch: st.arch, beep: left <= 3 ? 1 : -1, beepKey: Math.ceil(left) };
+        let side = null, sideText = '', phaseKey, tone;
+        if (st.sd) {
+          side = st.sd.mode === 'half' ? (guided.t < st.dur / 2 ? 'R' : 'L') : (Math.floor(guided.t / 5) % 2 === 0 ? 'R' : 'L');
+          sideText = st.sd.text(side);
+          if (st.sd.mode === 'half') { phaseKey = guided.i + '_' + side; tone = 1; }
+        }
+        return { name: st.name, sub: st.sub, phase: st.label, cls: 'prep', count: formatMMSS(left), rep: prog, alpha, arch: st.arch,
+          side, sideText, phaseKey, tone, beep: left <= 3 ? 1 : -1, beepKey: Math.ceil(left) };
       }
       // set
+      const sd = st.sd;
       if (guided.t < 5) {
         const l = 5 - guided.t;
-        return { name: st.name, sub: st.sub, phase: 'GET READY', cls: 'ready', count: Math.max(1, Math.ceil(l)), rep: prog, alpha: 0, arch: st.arch, beep: 1, beepKey: Math.ceil(l) };
+        return { name: st.name, sub: st.sub, phase: 'GET READY', cls: 'ready', count: Math.max(1, Math.ceil(l)), rep: prog, alpha: 0, arch: st.arch,
+          side: sd ? 'R' : null, sideText: sd ? sd.text('R') : '', beep: 1, beepKey: Math.ceil(l) };
       }
-      const rt = guided.t - 5;
+      let rt = guided.t - 5;
+      let side = null;
+      let repNo;
+      if (st.perSide) {
+        const half = st.reps * 5;
+        if (rt >= half && rt < half + 4) {
+          const l = half + 4 - rt;
+          return { name: st.name, sub: st.sub, phase: 'SWITCH SIDES', cls: 'ready', count: Math.max(1, Math.ceil(l)), rep: prog, alpha: 0, arch: st.arch,
+            side: 'L', sideText: sd.text('L') + ' NEXT', beep: 1, beepKey: Math.ceil(l) };
+        }
+        if (rt < half) { side = 'R'; } else { side = 'L'; rt -= half + 4; }
+        repNo = Math.min(st.reps, Math.floor(rt / 5) + 1);
+      } else {
+        repNo = Math.min(st.reps, Math.floor(rt / 5) + 1);
+        if (sd) side = (Math.floor(rt / 5) % 2 === 0) ? 'R' : 'L';
+      }
       const m = rt % 5;
       const phase = m < 3 ? 0 : (m < 4 ? 1 : 2);
       const alpha = m < 3 ? m / 3 : (m < 4 ? 1 : 1 - (m - 4));
       const cl = phase === 0 ? 3 - m : (phase === 1 ? 4 - m : 5 - m);
       return { name: st.name, sub: st.sub, phase: ['LOWER', 'HOLD', 'LIFT'][phase], cls: ['', 'hold', 'lift'][phase],
-        count: Math.max(1, Math.ceil(cl)), rep: 'Rep ' + Math.min(st.reps, Math.floor(rt / 5) + 1) + '/' + st.reps, alpha, arch: st.arch,
-        tone: phase, phaseKey: guided.i + '_' + Math.floor(rt / 5) + '_' + phase };
+        count: Math.max(1, Math.ceil(cl)), rep: 'Rep ' + repNo + '/' + st.reps, alpha, arch: st.arch,
+        side, sideText: side ? sd.text(side) : '', tone: phase, phaseKey: guided.i + '_' + (side || '') + '_' + Math.floor(rt / 5) + '_' + phase };
     }
 
     const bigRuntime = { open: false, playing: true, slowMo: false, sound: true, simSec: 0, arch: 'floor_press', lastPhase: -1, lock: null };
@@ -3283,6 +3421,7 @@
       bigRuntime.guided = isGuided === true;
       bigRuntime.open = true;
       bigRuntime.arch = modalRuntime.arch;
+      bigRuntime.name = modalRuntime.name || '';
       bigRuntime.simSec = 0;
       bigRuntime.slowMo = modalRuntime.slowMo;
       bigRuntime.playing = true;
@@ -3329,7 +3468,8 @@
 
     function animationTick(now) {
       if (prevFrameTime === null) prevFrameTime = now;
-      const dt = Math.min(0.1, (now - prevFrameTime) / 1000);
+      const rawDt = Math.max(0, (now - prevFrameTime) / 1000);
+      const dt = Math.min(0.1, rawDt); // Smooth visual animation only
       prevFrameTime = now;
       animClock += dt;
 
@@ -3353,13 +3493,16 @@
         const mAlpha = mMod < 3 ? (mMod / 3) : (mMod < 4 ? 1 : (1 - (mMod - 4)));
         const phaseTxt = mMod < 3 ? 'Lower (3s)' : (mMod < 4 ? 'Hold (1s)' : 'Lift (1s)');
 
-        document.getElementById('modalPhaseLabel').textContent = phaseTxt;
-        document.getElementById('modalSvgCanvas').innerHTML = buildSvgPose(modalRuntime.arch, mAlpha, true);
+        const mps = previewSide(modalRuntime.arch, modalRuntime.name, modalRuntime.simSec);
+        document.getElementById('modalPhaseLabel').textContent = phaseTxt + (mps.side ? ' • ' + mps.text : '');
+        document.getElementById('modalSvgCanvas').innerHTML = buildSvgPose(modalRuntime.arch, mAlpha, true, false, mps.side);
       }
 
       if (bigRuntime.open && bigRuntime.guided) {
         guided.playing = bigRuntime.playing;
-        const f = guidedFrame(dt);
+        // requestAnimationFrame can be throttled in the background. Use wall-clock
+        // elapsed time so the guided workout catches up correctly on return.
+        const f = guidedFrame(rawDt);
         document.getElementById('bvName').textContent = f.name;
         document.getElementById('bvSub').textContent = f.sub;
         document.getElementById('bvRep').textContent = f.rep;
@@ -3367,7 +3510,10 @@
         phEl.textContent = f.phase;
         phEl.className = 'bv-phase ' + f.cls;
         document.getElementById('bvCount').textContent = f.count;
-        document.getElementById('bvSvg').innerHTML = buildSvgPose(f.arch, f.alpha, true, true);
+        document.getElementById('bvSvg').innerHTML = buildSvgPose(f.arch, f.alpha, true, true, f.side);
+        const sb = document.getElementById('bvSideBadge');
+        sb.textContent = f.side ? (f.side === 'R' ? '▶ ' : '◀ ') + f.sideText : '';
+        sb.className = 'bv-sidebadge ' + (f.side || '');
         if (guided.playing) {
           if (f.phaseKey !== undefined && f.phaseKey !== guided.lastPhase) {
             if (bigRuntime.sound) { try { SoundFX.beep([520, 760, 940][f.tone], 0.2, 'triangle', 0.35); } catch (e) {} }
@@ -3391,7 +3537,11 @@
         phEl.className = 'bv-phase ' + ['', 'hold', 'lift'][phase];
         document.getElementById('bvCount').textContent = Math.max(1, Math.ceil(left));
         document.getElementById('bvRep').textContent = 'Rep ' + (Math.floor(bigRuntime.simSec / 5) + 1);
-        document.getElementById('bvSvg').innerHTML = buildSvgPose(bigRuntime.arch, bAlpha, true, true);
+        const ps = previewSide(bigRuntime.arch, bigRuntime.name, bigRuntime.simSec);
+        document.getElementById('bvSvg').innerHTML = buildSvgPose(bigRuntime.arch, bAlpha, true, true, ps.side);
+        const sb2 = document.getElementById('bvSideBadge');
+        sb2.textContent = ps.side ? (ps.side === 'R' ? '▶ ' : '◀ ') + ps.text : '';
+        sb2.className = 'bv-sidebadge ' + (ps.side || '');
         if (bigRuntime.playing && phase !== bigRuntime.lastPhase) {
           if (bigRuntime.sound && typeof SoundFX !== 'undefined') {
             try { SoundFX.beep([520, 760, 940][phase], 0.2, 'triangle', 0.35); } catch (e) {}

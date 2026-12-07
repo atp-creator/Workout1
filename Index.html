@@ -1,0 +1,3718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ATP Workout" />
+  <meta name="description" content="ATP Daily Workout & Bodimax Running Pad Companion App for 6/8/10 kg dumbbells, fasting adaptation, and body recomposition." />
+  <title>ATP Daily Workout &amp; Bodimax Companion</title>
+  <!-- Inline SVG App Icon & Favicon (Zero External Assets Required for GitHub Pages) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Crect x='18' y='29' width='28' height='6' rx='2' fill='%23f8fafc'/%3E%3Crect x='11' y='21' width='8' height='22' rx='3' fill='%23fbbf24'/%3E%3Crect x='45' y='21' width='8' height='22' rx='3' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f766e'/%3E%3Crect x='50' y='82' width='80' height='16' rx='6' fill='%23f8fafc'/%3E%3Crect x='30' y='58' width='22' height='64' rx='8' fill='%23fbbf24'/%3E%3Crect x='128' y='58' width='22' height='64' rx='8' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET (100% SELF-CONTAINED, GITHUB PAGES READY)
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-dark: #0f172a;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+
+      --teal-primary: #0f766e;
+      --teal-hover: #115e59;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+
+      --amber-primary: #d97706;
+      --amber-dark: #92400e;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --emerald-primary: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --indigo-primary: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+
+      --rose-primary: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-top: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: none;
+      color: inherit;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--teal-primary);
+      border-color: var(--teal-primary);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 0 12px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      border-color: var(--border-med);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0 10px;
+    }
+
+    /* ==========================================================================
+       2. LAYOUT SHELL & STICKY HEADER
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .header-inner {
+      padding-top: 10px;
+      padding-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-pill {
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--bg-subtle);
+      border-color: var(--border-light);
+      color: var(--text-main);
+    }
+
+    .btn-pill.ramadan-on {
+      background: var(--indigo-primary);
+      border-color: var(--indigo-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    /* 4-Week Periodization Bar */
+    .week-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .week-tabs {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .week-tab {
+      min-height: 36px;
+      padding: 4px 2px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+    }
+
+    .week-tab span.wk-sub {
+      font-size: 9px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .week-tab.active {
+      background: var(--teal-primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-next-week {
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      background: var(--teal-soft);
+      border-color: var(--teal-border);
+      color: var(--teal-primary);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .btn-deload {
+      min-height: 44px;
+      padding: 0 9px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border-color: var(--border-light);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .btn-deload.active {
+      background: var(--amber-primary);
+      border-color: var(--amber-primary);
+      color: #ffffff;
+    }
+
+    /* 7-Day Selector Bar */
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-btn {
+      min-height: 44px;
+      padding: 4px 2px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border-color: var(--border-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .day-btn.active {
+      background: var(--bg-dark);
+      border-color: var(--bg-dark);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .day-btn .day-badge {
+      font-size: 10px;
+      line-height: 1;
+      height: 11px;
+    }
+
+    /* Live 4-Metric Simulation Summary Bar */
+    .sim-bar {
+      background: var(--bg-dark);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 8px 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+    }
+
+    .sim-cell {
+      padding: 0 4px;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .sim-cell:last-child {
+      border-right: none;
+    }
+
+    .sim-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+    }
+
+    .sim-val {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .val-time { color: #ffffff; }
+    .val-kcal { color: #fbbf24; }
+    .val-dist { color: #34d399; }
+    .val-vol  { color: #38bdf8; }
+
+    /* Recomposition Nutrition Target Strip */
+    .recomp-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      color: var(--text-main);
+      font-size: 12px;
+    }
+
+    .recomp-head {
+      font-weight: 800;
+      color: var(--teal-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .recomp-meal-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       3. CARDS & INTERACTIVE CONTROLS
+       ========================================================================== */
+    .main-stack {
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Segmented Fed vs. Fasting Switch */
+    .segmented-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .seg-btn {
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .seg-btn.fed-active {
+      background: var(--teal-primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn.fast-active {
+      background: var(--amber-primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .focus-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .focus-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--teal-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .focus-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .focus-title {
+      margin: 4px 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .focus-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .fasting-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-dark);
+      font-size: 12px;
+    }
+
+    .fasting-banner-head {
+      font-weight: 800;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Collapsible Customize Plan Drawer */
+    .drawer-toggle {
+      width: 100%;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .drawer-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--teal-primary);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .drawer-badge {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .drawer-body {
+      padding: 12px 14px 14px 14px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .param-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .param-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .param-hint {
+      font-size: 11px;
+      color: var(--text-soft);
+      display: block;
+    }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .stepper-btn {
+      width: 44px;
+      min-height: 38px;
+      border-radius: 8px;
+      background: #ffffff;
+      border-color: var(--border-light);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stepper-val {
+      min-width: 64px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--teal-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .choice-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border-color: var(--border-light);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .choice-btn.active {
+      background: var(--teal-primary);
+      border-color: var(--teal-primary);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+    }
+
+    .section-progress {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--teal-primary);
+    }
+
+    /* Exercise Cards */
+    .ex-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ex-card.completed {
+      border-color: var(--emerald-border);
+      background: #fafffd;
+    }
+
+    .ex-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .anim-thumb-btn {
+      width: 82px;
+      min-height: 82px;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border-color: var(--border-med);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .anim-thumb-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--teal-primary);
+    }
+
+    .ex-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ex-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .ex-cue {
+      margin: 3px 0 6px 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .ex-action-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-form-guide {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--teal-soft);
+      border-color: var(--teal-border);
+      color: var(--teal-primary);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Tappable Weight Pills (6 kg, 8 kg, 10 kg) */
+    .weight-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .w-pill {
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border-color: var(--border-light);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .w-pill.active-6 {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-primary);
+      color: var(--emerald-primary);
+    }
+
+    .w-pill.active-8 {
+      background: var(--amber-soft);
+      border-color: var(--amber-primary);
+      color: var(--amber-dark);
+    }
+
+    .w-pill.active-10 {
+      background: var(--rose-soft);
+      border-color: var(--rose-primary);
+      color: var(--rose-primary);
+    }
+
+    /* Sets & Reps Inline Adjuster */
+    .sr-adjuster {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .sr-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sr-btn {
+      width: 38px;
+      min-height: 36px;
+      border-radius: 8px;
+      background: #ffffff;
+      border-color: var(--border-light);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .sr-num {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Set Completion Buttons */
+    .sets-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 6px;
+    }
+
+    .set-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border-color: var(--border-med);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .set-btn.done {
+      background: var(--emerald-primary);
+      border-color: var(--emerald-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
+
+    /* Bodimax Running Pad Timer Card */
+    .pad-clock-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .pad-phase-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--teal-soft);
+      color: var(--teal-primary);
+      border: 1px solid var(--teal-border);
+      margin-bottom: 6px;
+    }
+
+    .pad-phase-badge.jog {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border-color: var(--amber-border);
+    }
+
+    .pad-digital {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .pad-live-stats {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber-dark);
+    }
+
+    .pad-controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Warm-Up & Cool-Down Routine Cards */
+    .routine-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .routine-card.warmup-card {
+      border-color: var(--amber-border);
+      background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
+    }
+
+    .routine-card.cooldown-card {
+      border-color: var(--indigo-border);
+      background: linear-gradient(180deg, #f8faff 0%, #ffffff 100%);
+    }
+
+    .routine-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .routine-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .routine-badge.warm {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border: 1px solid var(--amber-border);
+    }
+
+    .routine-badge.cool {
+      background: var(--indigo-soft);
+      color: var(--indigo-primary);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .routine-timer-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .routine-active-preview {
+      width: 74px;
+      min-height: 62px;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border-color: var(--border-med);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .routine-active-step {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--amber-dark);
+      display: block;
+    }
+
+    .routine-active-why {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .routine-clock {
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .routine-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .r-step-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .r-step-thumb-btn {
+      width: 72px;
+      min-height: 64px;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border-color: var(--border-med);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .r-step-btn {
+      flex: 1;
+      min-height: 64px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border-color: var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .r-step-btn.current {
+      border-color: var(--amber-primary);
+      background: var(--amber-soft);
+    }
+
+    .cooldown-card .r-step-btn.current {
+      border-color: var(--indigo-primary);
+      background: var(--indigo-soft);
+    }
+
+    .r-step-btn.done {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald-primary);
+    }
+
+    .r-step-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .r-step-title {
+      font-size: 12px;
+      font-weight: 800;
+      display: block;
+      color: var(--text-main);
+    }
+
+    .r-step-btn.done .r-step-title {
+      color: var(--emerald-primary);
+    }
+
+    .r-step-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .r-step-dur {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .routine-ctrl-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       4. STICKY BOTTOM REST & TEMPO BAR
+       ========================================================================== */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-light);
+      box-shadow: var(--shadow-top);
+      padding-top: 8px;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rest-readout {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rest-clock {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-dark);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .rest-clock.running {
+      background: var(--teal-primary);
+    }
+
+    .rest-clock.done {
+      background: var(--emerald-primary);
+    }
+
+    .rest-status-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rest-status-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-soft);
+      display: block;
+    }
+
+    .bottom-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .b-btn {
+      min-height: 44px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      border-color: var(--border-med);
+      color: var(--text-main);
+    }
+
+    .b-btn.start {
+      background: var(--teal-primary);
+      border-color: var(--teal-primary);
+      color: #ffffff;
+    }
+
+    .b-btn.tempo {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-dark);
+    }
+
+    .b-btn.tempo.active {
+      background: var(--amber-primary);
+      border-color: var(--amber-primary);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       5. MODAL & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 540px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 22px 22px 0 0;
+      padding: 18px;
+      padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .modal-sheet {
+        border-radius: 22px;
+      }
+    }
+
+    .anim-stage {
+      background: #0f172a;
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .anim-stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+
+    .phase-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      background: rgba(20, 184, 166, 0.2);
+      color: #5eead4;
+    }
+
+    .anim-canvas-box {
+      width: 100%;
+      height: 190px;
+      background: #020617;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cue-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cue-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .toast {
+      position: fixed;
+      top: 140px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      background: var(--bg-dark);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY TOP HEADER: TITLE, RAMADAN MODE, RESET, 4-WEEK, 7-DAY, SIMULATION
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <!-- Row 1: App Title + Ramadan Mode + Reset Today -->
+      <div class="top-bar">
+        <div>
+          <h1 class="brand-title">ATP Daily Workout &amp; Bodimax</h1>
+          <p class="brand-sub" id="subHeaderText">Age 39 • 167 cm • 78 kg Recomp • 6/8/10 kg</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="btnRamadanMode" class="btn-pill" aria-pressed="false">
+            <span>🌙</span>
+            <span id="ramadanBtnText">Ramadan Mode</span>
+          </button>
+          <button type="button" id="btnResetToday" class="btn-pill" title="Reset Today's Progress">
+            <span>🔄</span>
+            <span>Reset Today</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: 4-Week Periodization Selector + Next Week + Deload -->
+      <div class="week-row">
+        <div class="week-tabs" id="weekTabsContainer">
+          <button type="button" class="week-tab active" data-week="1">
+            <span>Week 1</span>
+            <span class="wk-sub">Base</span>
+          </button>
+          <button type="button" class="week-tab" data-week="2">
+            <span>Week 2</span>
+            <span class="wk-sub">3-1-1</span>
+          </button>
+          <button type="button" class="week-tab" data-week="3">
+            <span>Week 3</span>
+            <span class="wk-sub">Abs+Burn</span>
+          </button>
+          <button type="button" class="week-tab" data-week="4">
+            <span>Week 4</span>
+            <span class="wk-sub">Peak</span>
+          </button>
+        </div>
+        <button type="button" id="btnNextWeek" class="btn-next-week">Next Week →</button>
+        <button type="button" id="btnDeload" class="btn-deload" aria-pressed="false">Deload</button>
+      </div>
+
+      <!-- Row 3: 7-Day Selector Bar -->
+      <nav class="day-grid" id="dayGridContainer" aria-label="Select Training Day">
+        <!-- Populated cleanly via JS -->
+      </nav>
+
+      <!-- Row 4: Live Simulation Summary Bar (4 Metrics) -->
+      <div class="sim-bar" aria-label="Session Simulation Metrics">
+        <div class="sim-cell">
+          <span class="sim-label">Total Duration</span>
+          <span class="sim-val val-time" id="metricDuration">58 min</span>
+        </div>
+        <div class="sim-cell">
+          <span class="sim-label">Sim. Calories</span>
+          <span class="sim-val val-kcal" id="metricCalories">340 kcal</span>
+        </div>
+        <div class="sim-cell">
+          <span class="sim-label">Pad Distance</span>
+          <span class="sim-val val-dist" id="metricDistance">2.8 km</span>
+        </div>
+        <div class="sim-cell">
+          <span class="sim-label">Lifted Volume</span>
+          <span class="sim-val val-vol" id="metricVolume">1,440 kg</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT AREA
+       ======================================================================== -->
+  <main class="container main-stack">
+
+    <!-- 1. FED VS. FASTING DAY SWITCH & FOCUS CARD -->
+    <section class="card">
+      <div class="segmented-switch" id="fedFastingSwitch">
+        <button type="button" id="btnFedDay" class="seg-btn fed-active">
+          <span>☀️</span>
+          <span>Fed / Normal Day</span>
+        </button>
+        <button type="button" id="btnFastingDay" class="seg-btn">
+          <span>🌙</span>
+          <span>Fasting Day</span>
+        </button>
+      </div>
+
+      <div class="focus-header">
+        <span class="focus-kicker" id="focusDayLabel">Tuesday • Week 1</span>
+        <span class="focus-tag" id="focusPhaseTag">Hypertrophy Base</span>
+      </div>
+      <h2 class="focus-title" id="focusSplitTitle">Upper Body A — Push, Pull &amp; Abs</h2>
+      <p class="focus-desc" id="focusSplitDesc">Build chest, back, and shoulder shape with controlled 3-second lowering.</p>
+
+      <!-- Personalized Calorie & Protein Recomposition Bar -->
+      <div class="recomp-strip" id="recompTargetStrip">
+        <div class="recomp-head">
+          <span id="recompTargetTitle">🎯 Target: 1,850 kcal/day • 145g Protein</span>
+          <span style="font-size: 10px; font-weight: 800;">~69 kg Six-Pack Goal</span>
+        </div>
+        <div class="recomp-meal-note" id="recompMealPlan">
+          Deficit: -420 kcal (~0.45 kg/wk fat loss). <strong>Fed Split:</strong> 3 balanced meals (45g protein each) + post-workout protein.
+        </div>
+      </div>
+
+      <!-- Pre-Maghrib / Sahur-Iftar Banner (Visible on Fasting Days) -->
+      <div class="fasting-banner hidden" id="fastingAdviceBanner">
+        <div class="fasting-banner-head">
+          <span>🌙 Smart Fasting Adaptation Active</span>
+          <span>Muscle-Safe</span>
+        </div>
+        <div>
+          Sets adapted to 2–3 crisp sets, rest extended to 80s, tempo locked to Slow 3-1-1, and Bodimax set to 45–50 min at 5.0 km/h (joint-friendly fat-burn walk). Best timed <strong>45–60 min before Maghrib</strong> so you rehydrate and eat protein immediately after.
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COLLAPSIBLE CUSTOMIZE PLAN & PARAMETERS PANEL -->
+    <section class="card" style="padding: 0; overflow: hidden;">
+      <button type="button" id="btnToggleSettings" class="drawer-toggle" aria-expanded="false">
+        <div>
+          <span class="drawer-title">⚙️ Customize Plan &amp; Parameters</span>
+          <span class="drawer-sub" id="settingsSummaryLine">78 kg • 60s rest • Slow 3-1-1 • 30m @ 5.8 km/h</span>
+        </div>
+        <span class="drawer-badge" id="settingsBadgeText">Open Settings</span>
+      </button>
+
+      <div class="drawer-body hidden" id="settingsDrawerBody">
+        <!-- Body Weight -->
+        <div class="param-row">
+          <div>
+            <span class="param-label">Body Weight (kg)</span>
+            <span class="param-hint">Adjusts calorie simulation (45–130 kg)</span>
+          </div>
+          <div class="stepper-group">
+            <button type="button" id="btnBwMinus" class="stepper-btn" aria-label="Decrease Body Weight">−</button>
+            <span class="stepper-val" id="valBodyWeight">78 kg</span>
+            <button type="button" id="btnBwPlus" class="stepper-btn" aria-label="Increase Body Weight">+</button>
+          </div>
+        </div>
+
+        <!-- Rest Between Sets -->
+        <div>
+          <span class="param-label">Rest Between Sets</span>
+          <div class="btn-grid-4">
+            <button type="button" class="choice-btn rest-opt" data-rest="45">45s</button>
+            <button type="button" class="choice-btn rest-opt active" data-rest="60">60s</button>
+            <button type="button" class="choice-btn rest-opt" data-rest="75">75s</button>
+            <button type="button" class="choice-btn rest-opt" data-rest="90">90s</button>
+          </div>
+        </div>
+
+        <!-- Rep Tempo -->
+        <div>
+          <span class="param-label">Rep Tempo</span>
+          <div class="btn-grid-2">
+            <button type="button" class="choice-btn tempo-opt active" data-tempo="slow">Slow 3-1-1 (Muscle Focus)</button>
+            <button type="button" class="choice-btn tempo-opt" data-tempo="normal">Normal 2-0-1</button>
+          </div>
+        </div>
+
+        <!-- Global Dumbbell Quick-Set -->
+        <div>
+          <span class="param-label">Global Dumbbell Quick-Set</span>
+          <div class="btn-grid-3">
+            <button type="button" class="choice-btn global-w-btn" data-gweight="6">Set All 6 kg</button>
+            <button type="button" class="choice-btn global-w-btn" data-gweight="8">Set All 8 kg</button>
+            <button type="button" class="choice-btn global-w-btn" data-gweight="10">Set All 10 kg</button>
+          </div>
+        </div>
+
+        <!-- Bodimax Running Pad Controls -->
+        <div style="border-top: 1px solid var(--border-light); padding-top: 12px;">
+          <span class="param-label">Bodimax Running Pad Mode</span>
+          <div class="btn-grid-2">
+            <button type="button" class="choice-btn pad-mode-opt active" data-pmode="steady">Steady Walk</button>
+            <button type="button" class="choice-btn pad-mode-opt" data-pmode="power">Power Walk</button>
+            <button type="button" class="choice-btn pad-mode-opt" id="btnModeIntervals" data-pmode="intervals">Walk/Jog Intervals</button>
+            <button type="button" class="choice-btn pad-mode-opt" data-pmode="off">Off (Lift Only)</button>
+          </div>
+
+          <div class="param-row" style="margin-top: 12px;">
+            <div>
+              <span class="param-label">Pad Duration (10–90 min)</span>
+              <span class="param-hint">5-minute increments</span>
+            </div>
+            <div class="stepper-group">
+              <button type="button" id="btnPadDurMinus" class="stepper-btn">−</button>
+              <span class="stepper-val" id="valPadDuration">30 min</span>
+              <button type="button" id="btnPadDurPlus" class="stepper-btn">+</button>
+            </div>
+          </div>
+
+          <div class="param-row" style="margin-top: 10px;">
+            <div>
+              <span class="param-label">Pad Speed (3.5–8.5 km/h)</span>
+              <span class="param-hint">Joint-friendly brisk walk: 5.0–5.8 km/h</span>
+            </div>
+            <div class="stepper-group">
+              <button type="button" id="btnPadSpdMinus" class="stepper-btn">−</button>
+              <span class="stepper-val" id="valPadSpeed">5.8 km/h</span>
+              <button type="button" id="btnPadSpdPlus" class="stepper-btn">+</button>
+            </div>
+          </div>
+
+          <div class="param-row" style="margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 10px;">
+            <div>
+              <span class="param-label">Warm-Up &amp; Cool-Down Blocks</span>
+              <span class="param-hint">4-min dynamic prep + 3-min post-walk recovery</span>
+            </div>
+            <button type="button" id="btnTogglePrepBlocks" class="choice-btn active" style="min-width: 110px;">
+              Included: ON
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. STEP 1: FLOOR-ONLY DYNAMIC WARM-UP CARD (LIFTING DAYS) OR BUILT-IN RAMP NOTE (WALK DAYS) -->
+    <section class="routine-card warmup-card" id="warmupSection">
+      <div class="routine-header">
+        <span class="section-kicker" id="warmupStepKicker">Step 1 • Floor-Only Dynamic Warm-Up (4 Min)</span>
+        <span class="routine-badge warm" id="warmupStatusBadge">0 / 5 Done</span>
+      </div>
+
+      <!-- Compact Built-In Note for Mon & Thu Walking-Only Days -->
+      <div id="walkOnlyWarmupNote" class="hidden" style="font-size: 12px; color: var(--amber-dark); background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius-sm); padding: 9px 11px;">
+        <strong>Single Pad Setup (First 3-Min Gentle Ramp):</strong> You only set up your Bodimax Running Pad once today. Start at <strong>3.5–4.0 km/h</strong> for the first 3 minutes to warm ankles and knees before increasing to 5.0 km/h.
+      </div>
+
+      <!-- Interactive 4-Min Floor-Only Dynamic Warm-Up Routine (Lifting Days) -->
+      <div id="liftingWarmupBody" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="routine-timer-strip">
+          <button type="button" id="btnWarmActivePreview" class="routine-active-preview" aria-label="Open Active Warm-Up Form Guide">
+            <svg id="warmActiveSvg" class="card-anim-svg" data-arch="wu_march" viewBox="0 0 180 140" width="66" height="52"></svg>
+          </button>
+          <div style="flex: 1; min-width: 0;">
+            <span class="routine-active-step" id="warmStepName">1. Marching High Knees &amp; Ankle Rolls (In Place)</span>
+            <span class="routine-active-why" id="warmStepWhy">Raises core temp &amp; warms ankles, knees &amp; hips without touching the treadmill</span>
+          </div>
+          <div class="routine-clock" id="warmTimerDisplay">00:45</div>
+        </div>
+
+        <div class="routine-steps-list" id="warmStepsList">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="routine-ctrl-row">
+          <button type="button" id="btnWarmStart" class="btn-primary">▶ Start 4-Min Warm-Up</button>
+          <button type="button" id="btnWarmPause" class="btn-secondary">⏸ Pause</button>
+          <button type="button" id="btnWarmSkip" class="btn-secondary">⏭ Next</button>
+          <button type="button" id="btnWarmReset" class="btn-secondary">↺ Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. STEP 2: DUMBBELL EXERCISES LIST -->
+    <section id="strengthSection" class="main-stack" style="padding-top: 0;">
+      <div class="section-head">
+        <span class="section-kicker">Step 2 • Dumbbell Exercises (6 / 8 / 10 kg)</span>
+        <span class="section-progress" id="setsCounterLabel">0 / 15 Sets Done</span>
+      </div>
+      <div id="exerciseListContainer" class="main-stack" style="padding-top: 0;">
+        <!-- Exercise cards rendered here -->
+      </div>
+    </section>
+
+    <!-- 5. STEP 3: BODIMAX RUNNING PAD INTERACTIVE TIMER CARD -->
+    <section class="card" id="bodimaxSection">
+      <div class="section-head" style="padding: 0;">
+        <span class="section-kicker" id="bodimaxStepKicker">Step 3 • Bodimax Running Pad Timer</span>
+        <span class="section-progress" id="padTargetSummary">30 min • 2.8 km</span>
+      </div>
+
+      <div class="pad-clock-box">
+        <div class="pad-phase-badge" id="padPhaseBadge">Steady Walk • 5.8 km/h</div>
+        <div class="pad-digital" id="padTimerDisplay">30:00</div>
+        <div class="pad-live-stats" id="padLiveStats">Elapsed: 0 kcal • 0.00 km</div>
+      </div>
+
+      <div class="pad-controls">
+        <button type="button" id="btnPadStart" class="btn-primary">▶ Start Pad Timer</button>
+        <button type="button" id="btnPadPause" class="btn-secondary">⏸ Pause</button>
+        <button type="button" id="btnPadReset" class="btn-secondary">↺ Reset</button>
+      </div>
+    </section>
+
+    <!-- 6. STEP 4: POST-SESSION COOL-DOWN CARD (3 MIN) -->
+    <section class="routine-card cooldown-card" id="cooldownSection">
+      <div class="routine-header">
+        <span class="section-kicker" id="cooldownStepKicker">Step 4 • Post-Session Cool-Down (3 Min)</span>
+        <span class="routine-badge cool" id="cooldownStatusBadge">0 / 3 Done</span>
+      </div>
+
+      <div class="routine-timer-strip">
+        <button type="button" id="btnCoolActivePreview" class="routine-active-preview" aria-label="Open Active Cool-Down Form Guide">
+          <svg id="coolActiveSvg" class="card-anim-svg" data-arch="cd_walk" viewBox="0 0 180 140" width="66" height="52"></svg>
+        </button>
+        <div style="flex: 1; min-width: 0;">
+          <span class="routine-active-step" id="coolStepName" style="color: var(--indigo-primary);">1. Gradual Bodimax Walk-Down (3.5 → 2.5 km/h)</span>
+          <span class="routine-active-why" id="coolStepWhy">Prevents lower-leg blood pooling &amp; post-cardio lightheadedness</span>
+        </div>
+        <div class="routine-clock" id="coolTimerDisplay">02:00</div>
+      </div>
+
+      <div class="routine-steps-list" id="coolStepsList">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="routine-ctrl-row">
+        <button type="button" id="btnCoolStart" class="btn-primary" style="background: var(--indigo-primary); border-color: var(--indigo-primary);">▶ Start Cool-Down</button>
+        <button type="button" id="btnCoolPause" class="btn-secondary">⏸ Pause</button>
+        <button type="button" id="btnCoolSkip" class="btn-secondary">⏭ Next</button>
+        <button type="button" id="btnCoolReset" class="btn-secondary">↺ Reset</button>
+      </div>
+    </section>
+
+    <!-- 7. SUNDAY FULL REST & RECOVERY GUIDE -->
+    <section class="card hidden" id="sundayRestSection">
+      <div style="text-align: center; padding: 8px 0 12px 0;">
+        <div style="font-size: 32px; margin-bottom: 6px;">🌿</div>
+        <h2 class="focus-title" style="margin: 0;">Sunday Full Rest &amp; Muscle Repair</h2>
+        <p class="focus-desc" style="margin-top: 4px;">
+          No dumbbell lifting and no treadmill today. Muscle fibers grow while resting—focus on hydration, protein, and mobility.
+        </p>
+      </div>
+      <div id="sundayChecklistContainer" style="display: flex; flex-direction: column; gap: 8px;">
+        <!-- Checklist items rendered via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       STICKY BOTTOM REST & 3-1-1 TEMPO PACER BAR
+       ======================================================================== -->
+  <footer class="bottom-bar" id="stickyBottomBar">
+    <div class="container bottom-inner">
+      <div class="rest-readout">
+        <div class="rest-clock" id="restClockBox">01:00</div>
+        <div>
+          <span class="rest-status-title" id="restTitleText">Rest Ready</span>
+          <span class="rest-status-sub" id="restSubText">Auto-starts on set tap</span>
+        </div>
+      </div>
+      <div class="bottom-btns">
+        <button type="button" id="btnRestStart" class="b-btn start">▶ Start Rest</button>
+        <button type="button" id="btnRestPause" class="b-btn">⏸ Pause</button>
+        <button type="button" id="btnRestReset" class="b-btn">↺ Reset</button>
+        <button type="button" id="btnRestPlus15" class="b-btn">+15s</button>
+        <button type="button" id="btnTempoPacer" class="b-btn tempo">⏱️ 3-1-1</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       INTERACTIVE EXERCISE FORM & SLOW-MO MODAL
+       ======================================================================== -->
+  <div class="modal-backdrop" id="formModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
+        <div>
+          <span class="focus-kicker" id="modalMuscleTag">Chest &amp; Triceps</span>
+          <h3 class="focus-title" id="modalTitle" style="margin: 2px 0;">Dumbbell Floor / Bench Press</h3>
+          <p class="focus-desc" id="modalLoadSub">Recommended: 10 kg pair • 3 sets × 12 reps</p>
+        </div>
+        <button type="button" id="btnCloseModal" class="btn-pill" style="background: var(--bg-subtle); font-weight: 800;">
+          ✕ Close
+        </button>
+      </div>
+
+      <div class="anim-stage">
+        <div class="anim-stage-top">
+          <span class="phase-pill" id="modalPhaseLabel">Lower (3s)</span>
+          <span style="color: #94a3b8; font-weight: 700;">Lower 3s → Hold 1s → Lift 1s</span>
+        </div>
+        <div class="anim-canvas-box">
+          <svg id="modalSvgCanvas" viewBox="0 0 180 140" width="240" height="186"></svg>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button type="button" id="btnModalPlayPause" class="btn-primary">⏸ Pause</button>
+          <button type="button" id="btnModalSlowMo" class="btn-secondary" style="background: #1e293b; color: #f8fafc; border-color: #334155;">
+            0.5x Slow-Mo: Off
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <span class="section-kicker" style="display: block; margin-bottom: 8px;">Step-by-Step Form Cues</span>
+        <ul class="cue-list" id="modalCueList">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toastBanner">Updated!</div>
+
+  <script>
+    /* ==========================================================================
+       1. SAFE LOCAL STORAGE & WEB AUDIO SYNTHESIZER (ZERO EXTERNAL URLS)
+       ========================================================================== */
+    const STORAGE_KEY = 'atp_bodimax_dumbbell_companion_v5';
+
+    const SoundFX = {
+      ctx: null,
+      ensure() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          // Audio blocked or unsupported
+        }
+      },
+      beep(freq = 520, duration = 0.1, type = 'sine', gainVal = 0.12) {
+        try {
+          this.ensure();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (err) {
+          // Ignore audio errors gracefully
+        }
+      },
+      chime() {
+        this.beep(587.33, 0.12, 'triangle', 0.14);
+        setTimeout(() => this.beep(880, 0.22, 'triangle', 0.16), 130);
+      }
+    };
+
+    function safeLoadStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function safeSaveStorage(data) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (err) {
+        // Ignore storage quota / sandbox restrictions cleanly
+      }
+    }
+
+    /* ==========================================================================
+       2. 4-WEEK PERIODIZED PROGRAM & 7-DAY SCHEDULE DATA (CALIBRATED FOR 39YO / 167CM / 78KG)
+       ========================================================================== */
+    const DAYS = [
+      { id: 1, short: 'Mon', name: 'Monday',    type: 'cardio', split: 'Fasted Fat-Burn Walk & Core Mobility', desc: 'Joint-friendly flat-deck walking to burn stubborn abdominal fat while preserving strength for Tuesday.' },
+      { id: 2, short: 'Tue', name: 'Tuesday',   type: 'lift',   split: 'Upper Body A — Push, Pull & Abs',      desc: 'Floor press + deficit push-ups, heavy 10 kg rows, shoulders & weighted crunches.' },
+      { id: 3, short: 'Wed', name: 'Wednesday', type: 'lift',   split: 'Lower Body A & Six-Pack Core',         desc: '1.5-rep goblet squats, lunges, calves, weighted Russian twists & hollow-body holds.' },
+      { id: 4, short: 'Thu', name: 'Thursday',  type: 'cardio', split: 'Fasted Fat-Burn Walk & Posture',       desc: 'Steady low-impact walking session to sustain your -420 kcal fat-loss deficit.' },
+      { id: 5, short: 'Fri', name: 'Friday',    type: 'lift',   split: 'Upper Body B — Back, Arms & Plank',    desc: 'Double 10 kg rows, incline/neutral press, rear delts, arms & 60s forearm planks.' },
+      { id: 6, short: 'Sat', name: 'Saturday',  type: 'lift',   split: 'Lower Body B & Lower Abs',             desc: 'Bulgarian split squats, single-leg RDLs, glute bridges & weighted leg raises.' },
+      { id: 0, short: 'Sun', name: 'Sunday',    type: 'rest',   split: 'Full Rest & Muscle Recovery',          desc: 'Complete rest from lifting and running pad for optimal hormone & joint recovery.' }
+    ];
+
+    const WEEKS = {
+      1: {
+        tag: 'Hypertrophy Base',
+        note: 'Week 1 Base: Master 3-1-1 tempo and weighted ab contractions to carve six-pack definition.',
+        workouts: {
+          2: [
+            { id: 'w1_tue_1', name: '10 kg Floor Press + Deficit Push-Up', arch: 'floor_press', muscle: 'Chest & Triceps', weight: 10, sets: 3, reps: 12, dual: true, cue: '12 floor presses (3s down), then push-ups on dumbbell handles to failure.' },
+            { id: 'w1_tue_2', name: 'One-Arm Dumbbell Row', arch: 'one_arm_row', muscle: 'Lats & V-Taper', weight: 10, sets: 3, reps: 12, dual: false, cue: 'Pull 10 kg bell toward hip pocket, pause 1s at top, flat spine.' },
+            { id: 'w1_tue_3', name: 'Seated Overhead Press', arch: 'overhead_press', muscle: 'Shoulders & Triceps', weight: 8, sets: 3, reps: 10, dual: true, cue: 'Sit tall with braced core; press 8 kg bells straight overhead.' },
+            { id: 'w1_tue_4', name: 'Strict Lateral Raise', arch: 'lateral_raise', muscle: 'Side Delts (Width)', weight: 6, sets: 3, reps: 14, dual: true, cue: 'Lead with elbows to shoulder height; 3-second controlled lowering.' },
+            { id: 'w1_tue_5', name: 'Alternating Bicep Curl', arch: 'bicep_curl', muscle: 'Biceps', weight: 8, sets: 3, reps: 12, dual: true, cue: 'Pin elbows to ribs, rotate pinky up at peak, zero torso swing.' },
+            { id: 'w1_tue_6', name: 'Weighted Dumbbell Crunch', arch: 'weighted_crunch', muscle: 'Upper Six-Pack Abs', weight: 8, sets: 3, reps: 15, dual: false, cue: 'Hold 8 kg bell at chest; curl ribs toward pelvis and exhale hard at top.' }
+          ],
+          3: [
+            { id: 'w1_wed_1', name: '1.5-Rep Goblet Squat', arch: 'squat', muscle: 'Quads, Glutes & Core', weight: 10, sets: 3, reps: 12, dual: false, cue: 'Hold 10 kg at chest; squat full depth, rise halfway, drop down, stand.' },
+            { id: 'w1_wed_2', name: 'Reverse Lunges', arch: 'lunge', muscle: 'Quads & Glutes', weight: 8, sets: 3, reps: 10, dual: true, cue: 'Step back softly into 90° angles; drive through front heel.' },
+            { id: 'w1_wed_3', name: 'Standing Calf Raises', arch: 'calf_raise', muscle: 'Calves', weight: 10, sets: 3, reps: 16, dual: true, cue: 'Hold 10 kg pair; pause 1.5 seconds at full tiptoe height.' },
+            { id: 'w1_wed_4', name: 'Weighted Russian Twist', arch: 'russian_twist', muscle: 'Obliques & Waistline', weight: 8, sets: 3, reps: 16, dual: false, cue: 'Lean back 45° with braced abs; rotate 8 kg bell side-to-side slowly.' },
+            { id: 'w1_wed_5', name: 'Hollow-Body Hold (45s)', arch: 'hollow_hold', muscle: 'Deep Transverse Core', weight: 6, sets: 3, reps: 15, dual: false, cue: 'Press lower back flat into mat, extend legs & arms, hold 45 seconds.' }
+          ],
+          5: [
+            { id: 'w1_fri_1', name: 'Bent-Over Double Row', arch: 'bent_row', muscle: 'Mid-Back Thickness', weight: 10, sets: 3, reps: 12, dual: true, cue: '45° torso hinge with 10 kg pair; squeeze shoulder blades 1s at top.' },
+            { id: 'w1_fri_2', name: 'Incline / Neutral Floor Press', arch: 'floor_press', muscle: 'Upper Chest', weight: 8, sets: 3, reps: 12, dual: true, cue: 'Palms facing each other; press smoothly and lower for 3 seconds.' },
+            { id: 'w1_fri_3', name: 'Rear Delt Reverse Fly', arch: 'reverse_fly', muscle: 'Rear Delts & Posture', weight: 6, sets: 3, reps: 14, dual: true, cue: 'Sweep 6 kg bells outward without shrugging traps.' },
+            { id: 'w1_fri_4', name: 'Overhead Tricep Extension', arch: 'french_press', muscle: 'Triceps Long Head', weight: 8, sets: 3, reps: 12, dual: false, cue: 'Cup 8 kg bell overhead; elbows pointed forward, full stretch.' },
+            { id: 'w1_fri_5', name: 'Hammer Curls', arch: 'hammer_curl', muscle: 'Biceps & Forearms', weight: 8, sets: 3, reps: 12, dual: true, cue: 'Neutral thumbs-up grip, 3-second lowering phase.' },
+            { id: 'w1_fri_6', name: 'Forearm Plank (60s)', arch: 'plank', muscle: 'Deep Core Bracing', weight: 6, sets: 3, reps: 15, dual: false, cue: 'Draw belly button toward spine, squeeze glutes, hold 60 seconds.' }
+          ],
+          6: [
+            { id: 'w1_sat_1', name: 'Bulgarian Split Squat', arch: 'split_squat', muscle: 'Single-Leg Quads & Glutes', weight: 10, sets: 3, reps: 10, dual: false, cue: 'Rear foot on couch/chair; drop straight down for 3s, drive up.' },
+            { id: 'w1_sat_2', name: 'Single-Leg / Staggered RDL', arch: 'rdl', muscle: 'Hamstrings & Glutes', weight: 10, sets: 3, reps: 12, dual: true, cue: 'Kickstand rear toe back; hinge hips back with 10 kg pair.' },
+            { id: 'w1_sat_3', name: 'Weighted Glute Bridge', arch: 'glute_bridge', muscle: 'Glutes & Pelvis', weight: 10, sets: 3, reps: 15, dual: false, cue: 'Rest 10 kg bell on hips; squeeze glutes 2 seconds at top.' },
+            { id: 'w1_sat_4', name: 'Dead Bug + 6 kg Leg Raise', arch: 'dead_bug', muscle: 'Lower Six-Pack Abs', weight: 6, sets: 3, reps: 14, dual: false, cue: 'Hold 6 kg bell over chest while lowering straight legs under control.' }
+          ]
+        }
+      },
+      2: {
+        tag: 'Unilateral & 3-1-1',
+        note: 'Week 2 Tension: Unilateral lifts and strict 3-1-1 eccentrics maximize hypertrophy with 6–10 kg.',
+        workouts: {
+          2: [
+            { id: 'w2_tue_1', name: 'Paused Floor Press + Push-Ups', arch: 'floor_press', muscle: 'Chest & Triceps', weight: 10, sets: 3, reps: 12, dual: true, cue: '1s dead pause on mat per rep, finish with deficit push-ups.' },
+            { id: 'w2_tue_2', name: 'Paused One-Arm Row', arch: 'one_arm_row', muscle: 'Lats & Upper Back', weight: 10, sets: 3, reps: 12, dual: false, cue: 'Hold top squeeze for 1.5 full seconds on every rep.' },
+            { id: 'w2_tue_3', name: 'Seated Arnold Press', arch: 'overhead_press', muscle: 'All 3 Deltoid Heads', weight: 8, sets: 3, reps: 10, dual: true, cue: 'Rotate palms from face to forward as you press.' },
+            { id: 'w2_tue_4', name: '3s Eccentric Lateral Raise', arch: 'lateral_raise', muscle: 'Side Delts', weight: 6, sets: 3, reps: 14, dual: true, cue: 'Count 3 full seconds on the way down.' },
+            { id: 'w2_tue_5', name: 'Supinated Bicep Curl', arch: 'bicep_curl', muscle: 'Biceps Peak', weight: 8, sets: 3, reps: 12, dual: true, cue: 'Twist pinky upward at top, 3s descent.' },
+            { id: 'w2_tue_6', name: 'Weighted Crunch (10 kg)', arch: 'weighted_crunch', muscle: 'Upper Six-Pack Abs', weight: 10, sets: 3, reps: 15, dual: false, cue: 'Hold 10 kg plate/bell at chest, 2s peak ab squeeze.' }
+          ],
+          3: [
+            { id: 'w2_wed_1', name: 'Double 10 kg Front Squat', arch: 'squat', muscle: 'Quads & Upright Core', weight: 10, sets: 3, reps: 12, dual: true, cue: 'Rack both 10 kg bells at shoulders; 3s lowering phase.' },
+            { id: 'w2_wed_2', name: 'Bulgarian Split Squat', arch: 'split_squat', muscle: 'Single-Leg Strength', weight: 8, sets: 3, reps: 10, dual: true, cue: 'Keep front shin vertical, slow 3s descent.' },
+            { id: 'w2_wed_3', name: 'Single-Leg Calf Raise', arch: 'calf_raise', muscle: 'Calves', weight: 10, sets: 3, reps: 14, dual: false, cue: 'Hold 10 kg in one hand, full stretch & peak pause.' },
+            { id: 'w2_wed_4', name: 'Weighted Russian Twist', arch: 'russian_twist', muscle: 'Obliques & Core', weight: 8, sets: 3, reps: 18, dual: false, cue: 'Pause 1s on each side with 8 kg dumbbell.' },
+            { id: 'w2_wed_5', name: 'Hollow-Body Hold (50s)', arch: 'hollow_hold', muscle: 'Deep Core & Waist', weight: 6, sets: 3, reps: 15, dual: false, cue: 'Keep lower back glued to mat for 50 seconds.' }
+          ],
+          5: [
+            { id: 'w2_fri_1', name: 'Double 10 kg Row (1s Pause)', arch: 'bent_row', muscle: 'Mid-Back & Rhomboids', weight: 10, sets: 3, reps: 12, dual: true, cue: 'Pause 1s with elbows pulled past ribs.' },
+            { id: 'w2_fri_2', name: 'Dumbbell Squeeze Press', arch: 'floor_press', muscle: 'Inner Chest', weight: 8, sets: 3, reps: 12, dual: true, cue: 'Press hex sides of 8 kg bells together hard.' },
+            { id: 'w2_fri_3', name: 'Rear Delt Reverse Fly', arch: 'reverse_fly', muscle: 'Posture & Rear Delts', weight: 6, sets: 3, reps: 15, dual: true, cue: '3-second lowering phase on every rep.' },
+            { id: 'w2_fri_4', name: 'Overhead Tricep Extension', arch: 'french_press', muscle: 'Triceps', weight: 8, sets: 3, reps: 14, dual: false, cue: 'Deep stretch behind head, strong lockout.' },
+            { id: 'w2_fri_5', name: 'Cross-Body Hammer Curl', arch: 'hammer_curl', muscle: 'Brachialis & Forearms', weight: 8, sets: 3, reps: 12, dual: true, cue: 'Curl across chest toward opposite shoulder.' },
+            { id: 'w2_fri_6', name: 'Plank Shoulder Taps', arch: 'plank', muscle: 'Anti-Rotation Abs', weight: 6, sets: 3, reps: 16, dual: false, cue: 'Keep hips frozen level while tapping shoulders.' }
+          ],
+          6: [
+            { id: 'w2_sat_1', name: 'Single-Leg RDL (10 kg)', arch: 'rdl', muscle: 'Unilateral Hamstrings', weight: 10, sets: 3, reps: 10, dual: false, cue: 'Hinge like a seesaw with hips square to floor.' },
+            { id: 'w2_sat_2', name: 'Deficit Reverse Lunges', arch: 'lunge', muscle: 'Glutes & Quads', weight: 8, sets: 3, reps: 12, dual: true, cue: 'Deep knee bend, drive cleanly through front heel.' },
+            { id: 'w2_sat_3', name: 'Single-Leg Glute Bridge', arch: 'glute_bridge', muscle: 'Glutes', weight: 10, sets: 3, reps: 12, dual: false, cue: '10 kg on working hip, 2s top squeeze.' },
+            { id: 'w2_sat_4', name: '6 kg Weighted Leg Raises', arch: 'dead_bug', muscle: 'Lower Six-Pack Abs', weight: 6, sets: 3, reps: 15, dual: false, cue: 'Slow 3s lowering without lower back lifting.' }
+          ]
+        }
+      },
+      3: {
+        tag: 'Metabolic & Weighted Abs',
+        note: 'Week 3 Burn: Higher rep density + weighted ab finishers accelerate belly fat loss.',
+        workouts: {
+          2: [
+            { id: 'w3_tue_1', name: 'High-Rep Floor Press + Push-Up', arch: 'floor_press', muscle: 'Chest & Endurance', weight: 10, sets: 3, reps: 15, dual: true, cue: '15 presses + immediate deficit push-up set.' },
+            { id: 'w3_tue_2', name: 'Renegade Row + Push-Up', arch: 'one_arm_row', muscle: 'Back, Chest & Core', weight: 8, sets: 3, reps: 10, dual: true, cue: 'Wide feet in plank, row without hip twist.' },
+            { id: 'w3_tue_3', name: 'Standing Push Press (10 kg)', arch: 'overhead_press', muscle: 'Shoulders & Power', weight: 10, sets: 3, reps: 12, dual: true, cue: 'Slight knee dip to drive 10 kg pair overhead.' },
+            { id: 'w3_tue_4', name: 'Lateral + Front Raise Combo', arch: 'lateral_raise', muscle: 'Full Deltoid Cap', weight: 6, sets: 3, reps: 12, dual: true, cue: '1 side raise + 1 front raise = 1 rep.' },
+            { id: 'w3_tue_5', name: 'Curl to Hammer Curl', arch: 'bicep_curl', muscle: 'Biceps & Forearms', weight: 8, sets: 3, reps: 12, dual: true, cue: '6 supinated curls + 6 hammer curls.' },
+            { id: 'w3_tue_6', name: '10 kg Weighted Crunch', arch: 'weighted_crunch', muscle: 'Upper Six-Pack Abs', weight: 10, sets: 3, reps: 16, dual: false, cue: 'Exhale forcefully at top of every crunch.' }
+          ],
+          3: [
+            { id: 'w3_wed_1', name: '1.5-Rep Double Squat (20 kg)', arch: 'squat', muscle: 'Quads & Metabolic Burn', weight: 10, sets: 3, reps: 12, dual: true, cue: 'Both 10 kg bells; bottom pulse on every rep.' },
+            { id: 'w3_wed_2', name: 'Alternating Reverse Lunges', arch: 'lunge', muscle: 'Legs & Heart Rate', weight: 10, sets: 3, reps: 12, dual: true, cue: 'Continuous alternating rhythm with 10 kg pair.' },
+            { id: 'w3_wed_3', name: '10 kg Dumbbell Swing', arch: 'rdl', muscle: 'Posterior Chain & Fat Burn', weight: 10, sets: 3, reps: 18, dual: false, cue: 'Snap hips forward explosively to chest height.' },
+            { id: 'w3_wed_4', name: 'Weighted Russian Twist (10 kg)', arch: 'russian_twist', muscle: 'Obliques & Waist', weight: 10, sets: 3, reps: 18, dual: false, cue: 'Controlled side-to-side rotation.' },
+            { id: 'w3_wed_5', name: 'Hollow-Body Hold (55s)', arch: 'hollow_hold', muscle: 'Deep Core Tightening', weight: 6, sets: 3, reps: 15, dual: false, cue: 'Ribs pulled down, lower back pressed to floor.' }
+          ],
+          5: [
+            { id: 'w3_fri_1', name: 'High-Rep Double Rows (20 kg)', arch: 'bent_row', muscle: 'Back Density', weight: 10, sets: 3, reps: 15, dual: true, cue: 'Keep core braced throughout all 15 reps.' },
+            { id: 'w3_fri_2', name: 'Floor Fly to Press Combo', arch: 'floor_fly', muscle: 'Chest Pump', weight: 8, sets: 3, reps: 12, dual: true, cue: '1 wide fly + 1 close press = 1 rep.' },
+            { id: 'w3_fri_3', name: 'Rear Delt Reverse Fly', arch: 'reverse_fly', muscle: 'Upper Back', weight: 6, sets: 3, reps: 15, dual: true, cue: 'Constant tension, do not rest at bottom.' },
+            { id: 'w3_fri_4', name: 'Overhead Tricep Ext. (10 kg)', arch: 'french_press', muscle: 'Triceps', weight: 10, sets: 3, reps: 14, dual: false, cue: 'Cup 10 kg bell overhead, strict elbows.' },
+            { id: 'w3_fri_5', name: 'Heavy Hammer Curls (10 kg)', arch: 'hammer_curl', muscle: 'Arms Finisher', weight: 10, sets: 3, reps: 10, dual: true, cue: 'Slow 3s descent with 10 kg pair.' },
+            { id: 'w3_fri_6', name: 'Forearm Plank (60s)', arch: 'plank', muscle: 'Waist Control', weight: 6, sets: 3, reps: 15, dual: false, cue: 'Maximum abdominal & glute tension.' }
+          ],
+          6: [
+            { id: 'w3_sat_1', name: 'Romanian Deadlift (15 Reps)', arch: 'rdl', muscle: 'Hamstrings & Glutes', weight: 10, sets: 3, reps: 15, dual: true, cue: 'Deep hamstring stretch, squeeze glutes at top.' },
+            { id: 'w3_sat_2', name: 'Bulgarian Split Squat (10 kg)', arch: 'split_squat', muscle: 'Glutes & Quads', weight: 10, sets: 3, reps: 10, dual: true, cue: 'Controlled 3s lowering phase.' },
+            { id: 'w3_sat_3', name: 'Standing Calf Raises (20 kg)', arch: 'calf_raise', muscle: 'Calves', weight: 10, sets: 3, reps: 20, dual: true, cue: '20 strict reps with 1s top pause.' },
+            { id: 'w3_sat_4', name: 'Dead Bug + 6 kg Leg Raise', arch: 'dead_bug', muscle: 'Lower Six-Pack Abs', weight: 6, sets: 3, reps: 16, dual: false, cue: 'Zero lower-back arch on descent.' }
+          ]
+        }
+      },
+      4: {
+        tag: 'Peak Recomp',
+        note: 'Week 4 Peak Recomp: 4-set compound volume + weighted core (toggle Deload if needed).',
+        workouts: {
+          2: [
+            { id: 'w4_tue_1', name: 'Heavy Floor Press + Push-Ups', arch: 'floor_press', muscle: 'Chest & Triceps', weight: 10, sets: 4, reps: 12, dual: true, cue: '4 sets with 3s eccentric + push-up finisher.' },
+            { id: 'w4_tue_2', name: 'Heavy One-Arm Row (10 kg)', arch: 'one_arm_row', muscle: 'Lats & Back Width', weight: 10, sets: 4, reps: 12, dual: false, cue: 'Strict form, 1s pause at hip pocket.' },
+            { id: 'w4_tue_3', name: 'Seated Overhead Press', arch: 'overhead_press', muscle: 'Shoulders', weight: 8, sets: 3, reps: 12, dual: true, cue: 'Full vertical lockout, ribs down.' },
+            { id: 'w4_tue_4', name: 'Strict Lateral Raises', arch: 'lateral_raise', muscle: 'Side Delts', weight: 6, sets: 3, reps: 15, dual: true, cue: 'Pause 1s at shoulder height.' },
+            { id: 'w4_tue_5', name: 'Heavy Hammer Curls (10 kg)', arch: 'hammer_curl', muscle: 'Biceps & Forearms', weight: 10, sets: 3, reps: 10, dual: true, cue: 'Control the 10 kg descent slowly.' },
+            { id: 'w4_tue_6', name: '10 kg Weighted Crunch', arch: 'weighted_crunch', muscle: 'Upper Six-Pack Abs', weight: 10, sets: 3, reps: 16, dual: false, cue: 'Deep spinal flexion, hard exhale.' }
+          ],
+          3: [
+            { id: 'w4_wed_1', name: '1.5-Rep Double Squats (20 kg)', arch: 'squat', muscle: 'Quads & Glutes', weight: 10, sets: 4, reps: 12, dual: true, cue: '4 sets with bottom 1.5-rep pulse.' },
+            { id: 'w4_wed_2', name: 'Bulgarian Split Squats (10 kg)', arch: 'split_squat', muscle: 'Single-Leg Strength', weight: 10, sets: 3, reps: 10, dual: true, cue: 'Deep knee flexion, upright chest.' },
+            { id: 'w4_wed_3', name: 'Heavy Calf Raises (20 kg)', arch: 'calf_raise', muscle: 'Calves', weight: 10, sets: 4, reps: 18, dual: true, cue: 'Full range of motion.' },
+            { id: 'w4_wed_4', name: 'Weighted Russian Twist (10 kg)', arch: 'russian_twist', muscle: 'Obliques & Waist', weight: 10, sets: 3, reps: 18, dual: false, cue: 'Tight core rotation.' },
+            { id: 'w4_wed_5', name: 'Hollow-Body Hold (60s)', arch: 'hollow_hold', muscle: 'Deep Core', weight: 6, sets: 3, reps: 15, dual: false, cue: 'Hold 60 seconds with lower back flat.' }
+          ],
+          5: [
+            { id: 'w4_fri_1', name: 'Heavy Bent-Over Rows (20 kg)', arch: 'bent_row', muscle: 'Back Thickness', weight: 10, sets: 4, reps: 12, dual: true, cue: 'Flat back, pull elbows past torso.' },
+            { id: 'w4_fri_2', name: 'Floor Fly + Press Superset', arch: 'floor_fly', muscle: 'Chest Hypertrophy', weight: 8, sets: 3, reps: 12, dual: true, cue: 'Controlled stretch into strong press.' },
+            { id: 'w4_fri_3', name: 'Reverse Fly (Posture Peak)', arch: 'reverse_fly', muscle: 'Rear Delts', weight: 6, sets: 3, reps: 15, dual: true, cue: 'Squeeze upper back on every rep.' },
+            { id: 'w4_fri_4', name: 'Heavy French Press (10 kg)', arch: 'french_press', muscle: 'Triceps', weight: 10, sets: 3, reps: 12, dual: false, cue: 'Elbows locked in, full extension.' },
+            { id: 'w4_fri_5', name: 'Strict Bicep Curls', arch: 'bicep_curl', muscle: 'Biceps', weight: 8, sets: 3, reps: 12, dual: true, cue: '3-second lowering on every rep.' },
+            { id: 'w4_fri_6', name: 'Forearm Plank (60s)', arch: 'plank', muscle: 'Core Bracing', weight: 6, sets: 3, reps: 15, dual: false, cue: 'Steady breathing, flat hips.' }
+          ],
+          6: [
+            { id: 'w4_sat_1', name: 'Heavy Romanian Deadlift (20 kg)', arch: 'rdl', muscle: 'Hamstrings & Glutes', weight: 10, sets: 4, reps: 12, dual: true, cue: '1-second stretch pause at mid-shin.' },
+            { id: 'w4_sat_2', name: 'Reverse Lunges (10 kg pair)', arch: 'lunge', muscle: 'Quads & Glutes', weight: 10, sets: 3, reps: 10, dual: true, cue: 'Drive explosively through front foot.' },
+            { id: 'w4_sat_3', name: 'Glute Bridge (2s Hold)', arch: 'glute_bridge', muscle: 'Glutes', weight: 10, sets: 3, reps: 15, dual: false, cue: 'Full hip extension with 10 kg.' },
+            { id: 'w4_sat_4', name: 'Dead Bug + 6 kg Leg Raise', arch: 'dead_bug', muscle: 'Lower Six-Pack Abs', weight: 6, sets: 3, reps: 16, dual: false, cue: 'Slow, deliberate abdominal control.' }
+          ]
+        }
+      }
+    };
+
+    const FORM_GUIDES = {
+      floor_press: [
+        'Setup: Lie flat on your mat with knees bent, feet planted, and shoulder blades tucked down.',
+        'Execution: Lower dumbbells at a 45° angle for 3 seconds until triceps touch the mat, press up, then finish with push-ups.',
+        'Breathing: Inhale during the 3s descent, exhale forcefully as you press overhead.'
+      ],
+      one_arm_row: [
+        'Setup: Brace one hand on a sturdy chair/bench with a flat back and staggered stance.',
+        'Execution: Pull the dumbbell toward your hip pocket (not your chest), hold 1s at top, and lower for 3s.',
+        'Breathing: Exhale as you pull the elbow back; keep shoulders square without twisting.'
+      ],
+      overhead_press: [
+        'Setup: Sit or stand tall with glutes/abs squeezed and dumbbells racked at shoulder height.',
+        'Execution: Press weights straight overhead until biceps frame your ears, pause 1s, lower for 3s.',
+        'Breathing: Keep ribs tucked down so your lower back never arches.'
+      ],
+      lateral_raise: [
+        'Setup: Stand tall with a slight forward lean and 6 kg dumbbells resting in front of thighs.',
+        'Execution: Lead with elbows (soft 15° bend) out to shoulder height, hold 1s, lower for 3s.',
+        'Breathing: Keep shoulders relaxed away from your ears; stop at shoulder height.'
+      ],
+      bicep_curl: [
+        'Setup: Stand upright with elbows pinned firmly to your ribs and palms facing forward.',
+        'Execution: Curl weights up to shoulder height without elbows drifting forward, then lower for 3s.',
+        'Breathing: Exhale on the curl; keep torso completely still.'
+      ],
+      weighted_crunch: [
+        'Setup: Lie on mat with knees bent, feet flat, and an 8–10 kg dumbbell held securely against upper chest.',
+        'Execution: Curl your ribs toward your pelvis (lifting shoulder blades off floor), hold 1.5s, lower for 3s.',
+        'Breathing: Exhale completely at the top of the crunch to maximize six-pack contraction.'
+      ],
+      russian_twist: [
+        'Setup: Sit on mat with knees bent, heels lightly touching floor, torso leaned back 45°, holding 8–10 kg bell.',
+        'Execution: Brace abs tightly and rotate your ribcage (not just arms) side-to-side under control.',
+        'Breathing: Exhale on each rotation; keep spine long without rounding.'
+      ],
+      hollow_hold: [
+        'Setup: Lie flat on your back, press your lower back firmly into the floor, and extend legs and arms.',
+        'Execution: Lift heels and shoulder blades 10–15 cm off the mat to form a shallow banana shape.',
+        'Breathing: Take short, controlled breaths while keeping zero gap under your lower back.'
+      ],
+      squat: [
+        'Setup: Stand shoulder-width apart holding 10 kg dumbbell(s) at chest or shoulders.',
+        'Execution: Lower for 3s to parallel, rise halfway up, drop back down to parallel, then stand fully (1.5 reps).',
+        'Breathing: Inhale before descending, keep chest proud and heels planted.'
+      ],
+      lunge: [
+        'Setup: Stand tall holding dumbbells at your sides with core braced.',
+        'Execution: Step backward until both knees form 90° angles, then drive through front heel to stand.',
+        'Breathing: Keep front shin vertical and avoid slamming back knee onto the floor.'
+      ],
+      calf_raise: [
+        'Setup: Stand tall holding 10 kg dumbbells at your sides over the balls of your feet.',
+        'Execution: Rise onto tiptoes as high as possible, pause 1.5s at peak squeeze, lower for 3s.',
+        'Breathing: Avoid bouncing at the bottom for maximum calf growth.'
+      ],
+      plank: [
+        'Setup: Place forearms on mat directly under shoulders and extend legs straight behind you.',
+        'Execution: Draw belly button inward toward spine, squeeze glutes, and hold body in a straight line.',
+        'Breathing: Take slow, controlled nasal breaths while keeping abs braced.'
+      ],
+      bent_row: [
+        'Setup: Hinge hips back at 45° with soft knees, flat spine, and bells hanging under shoulders.',
+        'Execution: Drive both elbows up and back, squeezing shoulder blades together for 1s.',
+        'Breathing: Exhale on the pull; keep neck aligned with your spine.'
+      ],
+      floor_fly: [
+        'Setup: Lie on mat holding 6–8 kg dumbbells above chest with palms facing each other.',
+        'Execution: Open arms wide in a controlled arc until upper arms touch floor, pause 1s, hug back up.',
+        'Breathing: Maintain a soft elbow bend throughout to protect shoulder joints.'
+      ],
+      reverse_fly: [
+        'Setup: Hinge forward at hips until torso is nearly parallel to floor with 6 kg bells.',
+        'Execution: Sweep arms outward until upper arms align with back, hold 1s, lower slowly.',
+        'Breathing: Squeeze the back of your shoulders rather than using torso momentum.'
+      ],
+      french_press: [
+        'Setup: Stand or sit tall holding one dumbbell overhead with both hands cupping the top plate.',
+        'Execution: Keep elbows pointed forward and lower the bell behind your head for 3s, then extend.',
+        'Breathing: Keep ribs down and avoid flaring elbows out wide.'
+      ],
+      hammer_curl: [
+        'Setup: Hold dumbbells at your sides with palms facing inward (neutral thumbs-up grip).',
+        'Execution: Curl weights smoothly toward front delts, pause 1s at top, lower for 3s.',
+        'Breathing: Keep wrists neutral and elbows locked by your ribs.'
+      ],
+      rdl: [
+        'Setup: Stand hip-width apart (or staggered stance) holding 10 kg dumbbells in front of thighs.',
+        'Execution: Push hips straight backward for 3s while sliding bells down shins until hamstrings stretch.',
+        'Breathing: Keep spine completely flat; stop hinging once hips stop moving back.'
+      ],
+      split_squat: [
+        'Setup: Place top of back foot on a couch/chair behind you while holding dumbbells.',
+        'Execution: Lower back knee straight down for 3s until front thigh is parallel, drive through front heel.',
+        'Breathing: Lean torso slightly forward (~15°) to target glutes and quads.'
+      ],
+      glute_bridge: [
+        'Setup: Lie on mat with knees bent, feet flat near glutes, and a 10 kg bell across hips.',
+        'Execution: Drive through heels to lift hips into a straight line; squeeze glutes 2s at top.',
+        'Breathing: Exhale as hips rise; avoid overarching lower back.'
+      ],
+      dead_bug: [
+        'Setup: Lie on mat holding a 6 kg bell straight above chest with legs extended.',
+        'Execution: Press lower back flat into floor while slowly lowering straight legs toward mat and raising back up.',
+        'Breathing: Exhale fully as legs lower to keep deep six-pack abs engaged.'
+      ],
+      wu_march: [
+        'Setup: Stand tall on your floor mat beside your dumbbells with core lightly braced.',
+        'Execution: Alternate driving each knee up to hip height while pumping opposite arm and rotating ankle gently.',
+        'Breathing: Maintain an easy rhythmic breath for 45 seconds to warm ankles, knees, and hip flexors.'
+      ],
+      wu_circles: [
+        'Setup: Stand shoulder-width apart with chest proud and arms extended straight out to your sides.',
+        'Execution: Draw controlled forward circles for 15s, backward circles for 15s, then wide horizontal chest openers for 15s.',
+        'Breathing: Keep shoulders relaxed down away from ears to lubricate rotator cuffs before pressing.'
+      ],
+      wu_catcow: [
+        'Setup: Start on hands and knees on your mat (wrists under shoulders, knees under hips), then stand for twists.',
+        'Execution: Alternate arching and rounding your spine (Cat-Cow), then stand and rotate your upper torso side-to-side.',
+        'Breathing: Inhale as you drop belly and lift chest; exhale as you round spine and twist.'
+      ],
+      wu_squat_hinge: [
+        'Setup: Stand with feet shoulder-width apart and hands lightly behind ears or extended forward.',
+        'Execution: Perform 10 smooth bodyweight squats followed by 10 flat-back hip hinges pushing hips backward.',
+        'Breathing: Inhale on the descent/hinge; exhale as you squeeze glutes to stand tall.'
+      ],
+      wu_pushup: [
+        'Setup: Assume a high plank position on your floor mat with hands slightly wider than shoulders.',
+        'Execution: Lower chest smoothly toward the mat, press up, and push shoulder blades apart at the top.',
+        'Breathing: Inhale on the way down, exhale firmly as you press up to prime chest, triceps, and elbows.'
+      ],
+      cd_walk: [
+        'Setup: Keep Bodimax Running Pad belt moving at a gentle 3.5 km/h slowing down to 2.5 km/h.',
+        'Execution: Take relaxed, comfortable strides with loose shoulders and natural arm swing for 2 full minutes.',
+        'Breathing: Take deep, slow nasal inhales and long exhales to lower heart rate smoothly.'
+      ],
+      cd_chest: [
+        'Setup: Stand beside a doorway or wall and place your forearm/palm against it at shoulder height.',
+        'Execution: Gently lean and turn your torso away until you feel a comfortable stretch across your chest and front shoulder.',
+        'Breathing: Hold 15 seconds per side with slow, relaxed exhales—never force into sharp pain.'
+      ],
+      cd_hamstring: [
+        'Setup: Step one heel slightly forward with a soft knee (hamstring), then step into a gentle split stance (hip flexor).',
+        'Execution: Hinge hips slightly back to stretch the back of your thigh, then tuck pelvis forward to open your front hip.',
+        'Breathing: Hold 15 seconds per stretch while breathing deeply to release lower-back tension.'
+      ]
+    };
+
+    const SUNDAY_ITEMS = [
+      { id: 'sun_1', text: 'Hit 1,850 kcal & 145g protein target even on rest day for muscle repair' },
+      { id: 'sun_2', text: 'Hydrate with 2.5–3 liters of water throughout the day' },
+      { id: 'sun_3', text: '10 minutes of gentle hip, hamstring, and shoulder mobility stretching' },
+      { id: 'sun_4', text: 'Get 7–8 hours of quality sleep for optimal age-39 recovery & hormone balance' }
+    ];
+
+    const WARMUP_STEPS = [
+      { id: 'wu_1', arch: 'wu_march', muscle: 'Hips, Knees & Ankles • Warm-Up', title: '1. Marching High Knees & Ankle Rolls (In Place)', why: 'Raises core temp & warms ankles, knees & hips without touching the treadmill', sec: 45 },
+      { id: 'wu_2', arch: 'wu_circles', muscle: 'Rotator Cuffs & Chest • Warm-Up', title: '2. Arm Circles & Shoulder Openers (10 fwd / 10 back)', why: 'Lubricates rotator cuffs before 8–10 kg presses & rows', sec: 45 },
+      { id: 'wu_3', arch: 'wu_catcow', muscle: 'Thoracic & Lumbar Spine • Warm-Up', title: '3. Cat-Cow & Standing Torso Twists', why: 'Mobilizes stiff morning thoracic & lumbar spine discs on the mat', sec: 45 },
+      { id: 'wu_4', arch: 'wu_squat_hinge', muscle: 'Glutes, Quads & Hamstrings • Warm-Up', title: '4. Bodyweight Squats (10) + Hip Hinges (10)', why: 'Activates glutes, hamstrings & knees before loading', sec: 60 },
+      { id: 'wu_5', arch: 'wu_pushup', muscle: 'Chest, Triceps & Scapulae • Warm-Up', title: '5. 5–8 Slow Push-Ups + Scapular Retractions', why: 'Primes chest, triceps, elbows & upper back before lifting', sec: 45 }
+    ];
+
+    const COOLDOWN_STEPS = [
+      { id: 'cd_1', arch: 'cd_walk', muscle: 'Cardiovascular Recovery • Cool-Down', title: '1. Gradual Bodimax Walk-Down (3.5 → 2.5 km/h)', why: 'Final 2 min before stepping off — prevents lower-leg blood pooling', sec: 120 },
+      { id: 'cd_2', arch: 'cd_chest', muscle: 'Pecs & Anterior Shoulders • Cool-Down', title: '2. Doorway / Wall Chest Stretch', why: 'Opens tight pecs after pressing & daily posture', sec: 30 },
+      { id: 'cd_3', arch: 'cd_hamstring', muscle: 'Hamstrings, Hips & Low Back • Cool-Down', title: '3. Standing Hamstring & Hip-Flexor Stretch', why: 'Relieves lower-back tension from squats, RDLs & walking', sec: 30 }
+    ];
+
+    /* ==========================================================================
+       3. APPLICATION STATE (PRE-SET TO 78 KG / AGE 39 / 167 CM)
+       ========================================================================== */
+    const todayNative = new Date().getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+
+    let appState = {
+      selectedWeek: 1,
+      selectedDay: todayNative,
+      ramadanMode: false,
+      week4Deload: false,
+      bodyWeight: 78,
+      includePrepBlocks: true,
+      settingsOpen: false,
+      dayRecords: {}
+    };
+
+    const saved = safeLoadStorage();
+    if (saved && typeof saved === 'object') {
+      appState = Object.assign(appState, saved);
+    }
+    if (typeof appState.includePrepBlocks !== 'boolean') {
+      appState.includePrepBlocks = true;
+    }
+
+    function getDefaultFastingForDay(dayIdx) {
+      if (dayIdx === 0) return false; // Sunday always full rest
+      if (appState.ramadanMode) return true;
+      return (dayIdx === 1 || dayIdx === 4); // Mon & Thu fasting default
+    }
+
+    function getDayRecord(weekNum, dayIdx) {
+      const key = `${weekNum}_${dayIdx}`;
+      if (!appState.dayRecords[key]) {
+        const isFast = getDefaultFastingForDay(dayIdx);
+        appState.dayRecords[key] = buildFreshDayRecord(weekNum, dayIdx, isFast);
+      }
+      const rec = appState.dayRecords[key];
+      if (!rec.warmupDone) rec.warmupDone = {};
+      if (!rec.cooldownDone) rec.cooldownDone = {};
+      return rec;
+    }
+
+    function buildFreshDayRecord(weekNum, dayIdx, isFasting) {
+      const dayMeta = DAYS.find(d => d.id === dayIdx);
+      const rawList = (WEEKS[weekNum] && WEEKS[weekNum].workouts[dayIdx]) ? WEEKS[weekNum].workouts[dayIdx] : [];
+      const isDeload = (weekNum === 4 && appState.week4Deload);
+
+      const exState = {};
+      rawList.forEach(ex => {
+        let targetSets = ex.sets;
+        if (isDeload) targetSets = 2;
+        else if (isFasting && targetSets > 2) targetSets = Math.max(2, targetSets - 1);
+
+        exState[ex.id] = {
+          weight: ex.weight,
+          sets: targetSets,
+          reps: ex.reps,
+          done: Array(targetSets).fill(false)
+        };
+      });
+
+      // Joint-Friendly Bodimax Running Pad settings (Age 39-40 optimized, flat deck)
+      let padMode = 'steady';
+      let padDuration = 30;
+      let padSpeed = 5.5;
+
+      if (dayIdx === 0) {
+        padMode = 'off';
+        padDuration = 0;
+      } else if (dayMeta.type === 'cardio') {
+        padMode = 'steady';
+        padDuration = isFasting ? 45 : 60;
+        padSpeed = isFasting ? 5.0 : 5.6;
+      } else {
+        // Lifting days: joint-friendly brisk power walks
+        if (isFasting) {
+          padMode = 'steady';
+          padDuration = 25;
+          padSpeed = 5.0;
+        } else if (weekNum === 3) {
+          padMode = 'power';
+          padDuration = 35;
+          padSpeed = 5.8;
+        } else {
+          padMode = 'power';
+          padDuration = 30;
+          padSpeed = 5.8;
+        }
+      }
+
+      return {
+        isFasting,
+        restSec: isFasting ? 80 : 60,
+        tempo: 'slow',
+        padMode,
+        padDuration,
+        padSpeed,
+        exState,
+        warmupDone: {},
+        cooldownDone: {},
+        sundayChecks: {}
+      };
+    }
+
+    function persist() {
+      safeSaveStorage(appState);
+    }
+
+    /* ==========================================================================
+       4. RUNTIME TIMERS (REST, 3-1-1 TEMPO, BODIMAX PAD, WARM-UP & COOL-DOWN)
+       ========================================================================== */
+    let restRuntime = {
+      secondsLeft: 60,
+      intervalId: null,
+      status: 'ready' // ready | running | paused | done
+    };
+
+    let tempoRuntime = {
+      active: false,
+      tick: 0,
+      intervalId: null
+    };
+
+    let padRuntime = {
+      elapsedSec: 0,
+      intervalId: null,
+      running: false
+    };
+
+    let warmRuntime = {
+      stepIdx: 0,
+      secondsLeft: WARMUP_STEPS[0].sec,
+      intervalId: null,
+      running: false
+    };
+
+    let coolRuntime = {
+      stepIdx: 0,
+      secondsLeft: COOLDOWN_STEPS[0].sec,
+      intervalId: null,
+      running: false
+    };
+
+    function formatMMSS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // --- Rest Timer Functions ---
+    function startRestTimer(seconds) {
+      clearInterval(restRuntime.intervalId);
+      if (typeof seconds === 'number') {
+        restRuntime.secondsLeft = seconds;
+      }
+      if (restRuntime.secondsLeft <= 0) {
+        const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+        restRuntime.secondsLeft = rec.restSec;
+      }
+      restRuntime.status = 'running';
+      updateRestUI();
+
+      restRuntime.intervalId = setInterval(() => {
+        restRuntime.secondsLeft -= 1;
+        if (restRuntime.secondsLeft <= 3 && restRuntime.secondsLeft > 0) {
+          SoundFX.beep(520, 0.08, 'sine', 0.1);
+        }
+        if (restRuntime.secondsLeft <= 0) {
+          clearInterval(restRuntime.intervalId);
+          restRuntime.intervalId = null;
+          restRuntime.secondsLeft = 0;
+          restRuntime.status = 'done';
+          SoundFX.chime();
+          showToast('Rest complete — Next set!');
+        }
+        updateRestUI();
+      }, 1000);
+    }
+
+    function pauseRestTimer() {
+      clearInterval(restRuntime.intervalId);
+      restRuntime.intervalId = null;
+      if (restRuntime.status === 'running') {
+        restRuntime.status = 'paused';
+      }
+      updateRestUI();
+    }
+
+    function resetRestTimer() {
+      clearInterval(restRuntime.intervalId);
+      restRuntime.intervalId = null;
+      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      restRuntime.secondsLeft = rec.restSec;
+      restRuntime.status = 'ready';
+      updateRestUI();
+    }
+
+    function updateRestUI() {
+      const clock = document.getElementById('restClockBox');
+      const title = document.getElementById('restTitleText');
+      const sub = document.getElementById('restSubText');
+
+      clock.textContent = formatMMSS(restRuntime.secondsLeft);
+      clock.className = 'rest-clock';
+
+      if (tempoRuntime.active) {
+        const step = tempoRuntime.tick % 5;
+        clock.classList.add('running');
+        if (step === 0) { title.textContent = 'Lower: 3...'; sub.textContent = 'Control descent'; }
+        if (step === 1) { title.textContent = 'Lower: 2...'; sub.textContent = 'Keep tension'; }
+        if (step === 2) { title.textContent = 'Lower: 1...'; sub.textContent = 'Bottom stretch'; }
+        if (step === 3) { title.textContent = 'HOLD (1s)';    sub.textContent = 'Pause & brace'; }
+        if (step === 4) { title.textContent = 'LIFT UP!';     sub.textContent = 'Drive smoothly'; }
+        return;
+      }
+
+      if (restRuntime.status === 'running') {
+        clock.classList.add('running');
+        title.textContent = 'Resting...';
+        sub.textContent = 'Breathe & recover';
+      } else if (restRuntime.status === 'paused') {
+        title.textContent = 'Rest Paused';
+        sub.textContent = 'Tap Start Rest';
+      } else if (restRuntime.status === 'done') {
+        clock.classList.add('done');
+        title.textContent = 'Rest Complete!';
+        sub.textContent = 'Begin next set';
+      } else {
+        title.textContent = 'Rest Ready';
+        sub.textContent = 'Auto-starts on set tap';
+      }
+    }
+
+    // --- 3-1-1 Tempo Pacer ---
+    function toggleTempoPacer() {
+      const btn = document.getElementById('btnTempoPacer');
+      if (tempoRuntime.active) {
+        clearInterval(tempoRuntime.intervalId);
+        tempoRuntime.intervalId = null;
+        tempoRuntime.active = false;
+        btn.classList.remove('active');
+        updateRestUI();
+        return;
+      }
+      tempoRuntime.active = true;
+      tempoRuntime.tick = 0;
+      btn.classList.add('active');
+      SoundFX.beep(440, 0.08);
+      updateRestUI();
+
+      tempoRuntime.intervalId = setInterval(() => {
+        tempoRuntime.tick += 1;
+        const step = tempoRuntime.tick % 5;
+        if (step === 3) SoundFX.beep(550, 0.08);
+        else if (step === 4) SoundFX.beep(780, 0.14);
+        else SoundFX.beep(420, 0.06);
+        updateRestUI();
+      }, 1000);
+    }
+
+    // --- Bodimax Running Pad Timer ---
+    function startPadTimer() {
+      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      if (rec.padMode === 'off' || rec.padDuration <= 0) {
+        showToast('Enable Bodimax Pad in Settings first');
+        return;
+      }
+      if (padRuntime.running) return;
+      const totalSec = rec.padDuration * 60;
+      if (padRuntime.elapsedSec >= totalSec) {
+        padRuntime.elapsedSec = 0;
+      }
+      padRuntime.running = true;
+      SoundFX.beep(520, 0.09);
+      updatePadUI();
+
+      padRuntime.intervalId = setInterval(() => {
+        padRuntime.elapsedSec += 1;
+        const r = getDayRecord(appState.selectedWeek, appState.selectedDay);
+        const maxSec = r.padDuration * 60;
+
+        // Interval beep at 3:00 Walk / 1:00 Jog transition
+        if (r.padMode === 'intervals') {
+          const cyclePos = padRuntime.elapsedSec % 240;
+          if (cyclePos === 180) {
+            SoundFX.chime();
+            showToast('Jog Phase! Raise speed to ' + r.padSpeed.toFixed(1) + ' km/h');
+          } else if (cyclePos === 0 && padRuntime.elapsedSec < maxSec) {
+            SoundFX.beep(520, 0.15);
+            showToast('Walk Phase! Lower speed to 5.5 km/h');
+          }
+        }
+
+        if (padRuntime.elapsedSec >= maxSec) {
+          padRuntime.elapsedSec = maxSec;
+          pausePadTimer();
+          SoundFX.chime();
+          showToast('Bodimax session completed!');
+        }
+        updatePadUI();
+      }, 1000);
+    }
+
+    function pausePadTimer() {
+      clearInterval(padRuntime.intervalId);
+      padRuntime.intervalId = null;
+      padRuntime.running = false;
+      updatePadUI();
+    }
+
+    function resetPadTimer() {
+      pausePadTimer();
+      padRuntime.elapsedSec = 0;
+      updatePadUI();
+    }
+
+    function updatePadUI() {
+      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      const badge = document.getElementById('padPhaseBadge');
+      const display = document.getElementById('padTimerDisplay');
+      const liveStats = document.getElementById('padLiveStats');
+      const targetSum = document.getElementById('padTargetSummary');
+      const btnStart = document.getElementById('btnPadStart');
+
+      if (rec.padMode === 'off') {
+        badge.className = 'pad-phase-badge';
+        badge.textContent = 'Pad Off (Lift Only)';
+        display.textContent = '00:00';
+        liveStats.textContent = 'Enable in Customize Plan if needed';
+        targetSum.textContent = '0 min • 0.0 km';
+        btnStart.disabled = true;
+        return;
+      }
+
+      btnStart.disabled = false;
+      const totalSec = rec.padDuration * 60;
+      const remSec = Math.max(0, totalSec - padRuntime.elapsedSec);
+      const sim = computeSimulation(rec);
+
+      targetSum.textContent = `${rec.padDuration} min • ${sim.distanceKm.toFixed(1)} km`;
+
+      if (rec.padMode === 'intervals') {
+        const cyclePos = padRuntime.elapsedSec % 240;
+        const isJog = cyclePos >= 180;
+        const phaseRem = isJog ? (240 - cyclePos) : (180 - cyclePos);
+        badge.className = isJog ? 'pad-phase-badge jog' : 'pad-phase-badge';
+        badge.textContent = isJog
+          ? `JOG 1:00 • ${rec.padSpeed.toFixed(1)} km/h (Total Left ${formatMMSS(remSec)})`
+          : `WALK 3:00 • 5.5 km/h (Total Left ${formatMMSS(remSec)})`;
+        display.textContent = formatMMSS(padRuntime.running ? phaseRem : remSec);
+      } else {
+        const modeTitle = rec.padMode === 'power' ? 'Power Walk' : 'Steady Walk';
+        badge.className = 'pad-phase-badge';
+        badge.textContent = `${modeTitle} • ${rec.padSpeed.toFixed(1)} km/h`;
+        display.textContent = formatMMSS(remSec);
+      }
+
+      const ratio = totalSec > 0 ? (padRuntime.elapsedSec / totalSec) : 0;
+      const burnedNow = Math.round(sim.padKcal * ratio);
+      const distNow = (sim.distanceKm * ratio).toFixed(2);
+      liveStats.textContent = `Elapsed: ${burnedNow} / ${sim.padKcal} kcal • ${distNow} / ${sim.distanceKm.toFixed(1)} km`;
+      btnStart.textContent = padRuntime.running ? '▶ Running...' : '▶ Start Pad Timer';
+    }
+
+    // --- 4-Min Dynamic Warm-Up Timer ---
+    function startWarmTimer() {
+      if (warmRuntime.running) return;
+      warmRuntime.running = true;
+      SoundFX.beep(520, 0.09);
+      updateWarmCoolUI();
+
+      warmRuntime.intervalId = setInterval(() => {
+        warmRuntime.secondsLeft -= 1;
+        if (warmRuntime.secondsLeft <= 3 && warmRuntime.secondsLeft > 0) {
+          SoundFX.beep(520, 0.08, 'sine', 0.1);
+        }
+        if (warmRuntime.secondsLeft <= 0) {
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          const curStep = WARMUP_STEPS[warmRuntime.stepIdx];
+          if (curStep) rec.warmupDone[curStep.id] = true;
+          persist();
+
+          if (warmRuntime.stepIdx < WARMUP_STEPS.length - 1) {
+            warmRuntime.stepIdx += 1;
+            warmRuntime.secondsLeft = WARMUP_STEPS[warmRuntime.stepIdx].sec;
+            SoundFX.beep(660, 0.14);
+            showToast(`Next: ${WARMUP_STEPS[warmRuntime.stepIdx].title}`);
+          } else {
+            pauseWarmTimer();
+            warmRuntime.secondsLeft = 0;
+            SoundFX.chime();
+            showToast('Warm-Up complete — Ready to lift!');
+          }
+        }
+        updateWarmCoolUI();
+      }, 1000);
+    }
+
+    function pauseWarmTimer() {
+      clearInterval(warmRuntime.intervalId);
+      warmRuntime.intervalId = null;
+      warmRuntime.running = false;
+      updateWarmCoolUI();
+    }
+
+    function skipWarmStep() {
+      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      const curStep = WARMUP_STEPS[warmRuntime.stepIdx];
+      if (curStep) rec.warmupDone[curStep.id] = true;
+      persist();
+
+      if (warmRuntime.stepIdx < WARMUP_STEPS.length - 1) {
+        warmRuntime.stepIdx += 1;
+        warmRuntime.secondsLeft = WARMUP_STEPS[warmRuntime.stepIdx].sec;
+        SoundFX.beep(620, 0.1);
+      } else {
+        pauseWarmTimer();
+        warmRuntime.secondsLeft = 0;
+        SoundFX.chime();
+        showToast('Warm-Up complete!');
+      }
+      updateWarmCoolUI();
+    }
+
+    function resetWarmTimer() {
+      pauseWarmTimer();
+      warmRuntime.stepIdx = 0;
+      warmRuntime.secondsLeft = WARMUP_STEPS[0].sec;
+      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      rec.warmupDone = {};
+      persist();
+      updateWarmCoolUI();
+    }
+
+    // --- 3-Min Post-Session Cool-Down Timer ---
+    function startCoolTimer() {
+      if (coolRuntime.running) return;
+      coolRuntime.running = true;
+      SoundFX.beep(520, 0.09);
+      updateWarmCoolUI();
+
+      coolRuntime.intervalId = setInterval(() => {
+        coolRuntime.secondsLeft -= 1;
+        if (coolRuntime.secondsLeft <= 3 && coolRuntime.secondsLeft > 0) {
+          SoundFX.beep(520, 0.08, 'sine', 0.1);
+        }
+        if (coolRuntime.secondsLeft <= 0) {
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          const curStep = COOLDOWN_STEPS[coolRuntime.stepIdx];
+          if (curStep) rec.cooldownDone[curStep.id] = true;
+          persist();
+
+          if (coolRuntime.stepIdx < COOLDOWN_STEPS.length - 1) {
+            coolRuntime.stepIdx += 1;
+            coolRuntime.secondsLeft = COOLDOWN_STEPS[coolRuntime.stepIdx].sec;
+            SoundFX.beep(660, 0.14);
+            showToast(`Next: ${COOLDOWN_STEPS[coolRuntime.stepIdx].title}`);
+          } else {
+            pauseCoolTimer();
+            coolRuntime.secondsLeft = 0;
+            SoundFX.chime();
+            showToast('Cool-Down complete — Great session!');
+          }
+        }
+        updateWarmCoolUI();
+      }, 1000);
+    }
+
+    function pauseCoolTimer() {
+      clearInterval(coolRuntime.intervalId);
+      coolRuntime.intervalId = null;
+      coolRuntime.running = false;
+      updateWarmCoolUI();
+    }
+
+    function skipCoolStep() {
+      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      const curStep = COOLDOWN_STEPS[coolRuntime.stepIdx];
+      if (curStep) rec.cooldownDone[curStep.id] = true;
+      persist();
+
+      if (coolRuntime.stepIdx < COOLDOWN_STEPS.length - 1) {
+        coolRuntime.stepIdx += 1;
+        coolRuntime.secondsLeft = COOLDOWN_STEPS[coolRuntime.stepIdx].sec;
+        SoundFX.beep(620, 0.1);
+      } else {
+        pauseCoolTimer();
+        coolRuntime.secondsLeft = 0;
+        SoundFX.chime();
+        showToast('Cool-Down complete!');
+      }
+      updateWarmCoolUI();
+    }
+
+    function resetCoolTimer() {
+      pauseCoolTimer();
+      coolRuntime.stepIdx = 0;
+      coolRuntime.secondsLeft = COOLDOWN_STEPS[0].sec;
+      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      rec.cooldownDone = {};
+      persist();
+      updateWarmCoolUI();
+    }
+
+    function updateWarmCoolUI() {
+      const dy = appState.selectedDay;
+      const dayMeta = DAYS.find(d => d.id === dy);
+      const rec = getDayRecord(appState.selectedWeek, dy);
+      const warmSec = document.getElementById('warmupSection');
+      const coolSec = document.getElementById('cooldownSection');
+
+      if (dy === 0 || !appState.includePrepBlocks) {
+        warmSec.classList.add('hidden');
+        coolSec.classList.add('hidden');
+        document.getElementById('bodimaxStepKicker').textContent = 'Step 2 • Bodimax Running Pad Timer';
+        return;
+      }
+
+      warmSec.classList.remove('hidden');
+      coolSec.classList.remove('hidden');
+
+      const walkNote = document.getElementById('walkOnlyWarmupNote');
+      const liftBody = document.getElementById('liftingWarmupBody');
+      const warmBadge = document.getElementById('warmupStatusBadge');
+
+      if (dayMeta.type === 'cardio') {
+        document.getElementById('warmupStepKicker').textContent = 'Step 1 • Single Pad Setup Ramp-Up (3 Min)';
+        warmBadge.textContent = 'Built-In';
+        walkNote.classList.remove('hidden');
+        liftBody.classList.add('hidden');
+        document.getElementById('bodimaxStepKicker').textContent = 'Step 2 • Bodimax Running Pad Timer';
+        document.getElementById('cooldownStepKicker').textContent = 'Step 3 • Post-Walk Cool-Down (3 Min)';
+      } else {
+        document.getElementById('warmupStepKicker').textContent = 'Step 1 • Floor-Only Dynamic Warm-Up (4 Min)';
+        walkNote.classList.add('hidden');
+        liftBody.classList.remove('hidden');
+        document.getElementById('bodimaxStepKicker').textContent = 'Step 3 • Bodimax Running Pad Timer (Setup Once After Lifting)';
+        document.getElementById('cooldownStepKicker').textContent = 'Step 4 • Post-Session Cool-Down (3 Min)';
+
+        const wDoneCount = WARMUP_STEPS.filter(s => rec.warmupDone[s.id]).length;
+        warmBadge.textContent = `${wDoneCount} / ${WARMUP_STEPS.length} Done`;
+
+        const activeW = WARMUP_STEPS[warmRuntime.stepIdx] || WARMUP_STEPS[0];
+        document.getElementById('warmStepName').textContent = activeW.title;
+        document.getElementById('warmStepWhy').textContent = activeW.why;
+        document.getElementById('warmTimerDisplay').textContent = formatMMSS(warmRuntime.secondsLeft);
+        document.getElementById('btnWarmStart').textContent = warmRuntime.running ? '▶ Running...' : '▶ Start 4-Min Warm-Up';
+        const warmActSvg = document.getElementById('warmActiveSvg');
+        if (warmActSvg) warmActSvg.setAttribute('data-arch', activeW.arch);
+
+        document.getElementById('warmStepsList').innerHTML = WARMUP_STEPS.map((st, idx) => {
+          const isDone = Boolean(rec.warmupDone[st.id]);
+          const isCur = idx === warmRuntime.stepIdx && !isDone;
+          return `
+            <div class="r-step-row">
+              <button type="button" class="r-step-thumb-btn" data-guide-routine="warm" data-routine-idx="${idx}" aria-label="View animation for ${st.title}">
+                <svg class="card-anim-svg" data-arch="${st.arch}" viewBox="0 0 180 140" width="64" height="46"></svg>
+                <span class="anim-thumb-label">▶ Form</span>
+              </button>
+              <button type="button" class="r-step-btn ${isDone ? 'done' : (isCur ? 'current' : '')}" data-warm-id="${st.id}" data-warm-idx="${idx}">
+                <span class="r-step-left">
+                  <span style="font-weight: 800;">${isDone ? '✓' : '○'}</span>
+                  <span>
+                    <span class="r-step-title">${st.title}</span>
+                    <span class="r-step-sub">${st.why}</span>
+                  </span>
+                </span>
+                <span class="r-step-dur">${formatMMSS(st.sec)}</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Cool-down UI
+      const cDoneCount = COOLDOWN_STEPS.filter(s => rec.cooldownDone[s.id]).length;
+      document.getElementById('cooldownStatusBadge').textContent = `${cDoneCount} / ${COOLDOWN_STEPS.length} Done`;
+
+      const activeC = COOLDOWN_STEPS[coolRuntime.stepIdx] || COOLDOWN_STEPS[0];
+      document.getElementById('coolStepName').textContent = activeC.title;
+      document.getElementById('coolStepWhy').textContent = activeC.why;
+      document.getElementById('coolTimerDisplay').textContent = formatMMSS(coolRuntime.secondsLeft);
+      document.getElementById('btnCoolStart').textContent = coolRuntime.running ? '▶ Running...' : '▶ Start Cool-Down';
+      const coolActSvg = document.getElementById('coolActiveSvg');
+      if (coolActSvg) coolActSvg.setAttribute('data-arch', activeC.arch);
+
+      document.getElementById('coolStepsList').innerHTML = COOLDOWN_STEPS.map((st, idx) => {
+        const isDone = Boolean(rec.cooldownDone[st.id]);
+        const isCur = idx === coolRuntime.stepIdx && !isDone;
+        return `
+          <div class="r-step-row">
+            <button type="button" class="r-step-thumb-btn" data-guide-routine="cool" data-routine-idx="${idx}" aria-label="View animation for ${st.title}">
+              <svg class="card-anim-svg" data-arch="${st.arch}" viewBox="0 0 180 140" width="64" height="46"></svg>
+              <span class="anim-thumb-label">▶ Form</span>
+            </button>
+            <button type="button" class="r-step-btn ${isDone ? 'done' : (isCur ? 'current' : '')}" data-cool-id="${st.id}" data-cool-idx="${idx}">
+              <span class="r-step-left">
+                <span style="font-weight: 800;">${isDone ? '✓' : '○'}</span>
+                <span>
+                  <span class="r-step-title">${st.title}</span>
+                  <span class="r-step-sub">${st.why}</span>
+                </span>
+              </span>
+              <span class="r-step-dur">${formatMMSS(st.sec)}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       5. LIVE DURATION, CALORIES, DISTANCE & VOLUME SIMULATION
+       ========================================================================== */
+    function computeSimulation(rec) {
+      const dayMeta = DAYS.find(d => d.id === appState.selectedDay);
+      const rawList = (WEEKS[appState.selectedWeek] && WEEKS[appState.selectedWeek].workouts[appState.selectedDay]) || [];
+      let totalSets = 0;
+      let totalWorkSec = 0;
+      let liftedVolumeKg = 0;
+      const secPerRep = rec.tempo === 'slow' ? 5 : 3;
+
+      rawList.forEach(ex => {
+        const st = rec.exState[ex.id];
+        if (!st) return;
+        totalSets += st.sets;
+        const multiplier = ex.dual ? 2 : 1;
+        liftedVolumeKg += (st.weight * multiplier * st.sets * st.reps);
+        totalWorkSec += (st.sets * st.reps * secPerRep);
+      });
+
+      const totalRestSec = totalSets > 0 ? (totalSets * rec.restSec) : 0;
+      const liftMin = totalSets > 0 ? Math.round((totalWorkSec + totalRestSec) / 60) : 0;
+
+      // MET-based calorie calculation
+      const bw = appState.bodyWeight;
+      const liftMET = rec.tempo === 'slow' ? 4.8 : 4.2;
+      const liftKcal = Math.round((liftMET * 3.5 * bw / 200) * liftMin);
+
+      // Warm-Up & Cool-Down contribution (when enabled on active days)
+      let prepMin = 0;
+      let prepKcal = 0;
+      if (appState.includePrepBlocks && dayMeta && dayMeta.id !== 0) {
+        if (dayMeta.type === 'lift') {
+          prepMin = 7; // 4-min dynamic warm-up + 3-min cool-down
+          prepKcal = Math.round((3.0 * 3.5 * bw / 200) * 7);
+        } else {
+          prepMin = 3; // 3-min post-walk cool-down (3-min warm-up is built into pad walk)
+          prepKcal = Math.round((2.5 * 3.5 * bw / 200) * 3);
+        }
+      }
+
+      let padMin = 0;
+      let distanceKm = 0;
+      let padKcal = 0;
+
+      if (rec.padMode !== 'off' && rec.padDuration > 0) {
+        padMin = rec.padDuration;
+        let avgSpeed = rec.padSpeed;
+        if (rec.padMode === 'intervals') {
+          avgSpeed = (0.75 * 5.5) + (0.25 * rec.padSpeed);
+        }
+        distanceKm = avgSpeed * (padMin / 60);
+        const padMET = avgSpeed >= 7.0 ? 7.5 : (avgSpeed >= 5.6 ? 4.5 : 3.6);
+        padKcal = Math.round((padMET * 3.5 * bw / 200) * padMin);
+      }
+
+      return {
+        totalMin: liftMin + padMin + prepMin,
+        totalKcal: liftKcal + padKcal + prepKcal,
+        padKcal,
+        distanceKm,
+        liftedVolumeKg
+      };
+    }
+
+    function updateSimulationBar() {
+      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      const sim = computeSimulation(rec);
+      document.getElementById('metricDuration').textContent = `${sim.totalMin} min`;
+      document.getElementById('metricCalories').textContent = `${sim.totalKcal} kcal`;
+      document.getElementById('metricDistance').textContent = `${sim.distanceKm.toFixed(1)} km`;
+      document.getElementById('metricVolume').textContent = `${sim.liftedVolumeKg.toLocaleString()} kg`;
+    }
+
+    /* ==========================================================================
+       6. ANATOMICAL SVG ANIMATION ENGINE (60FPS LOOP)
+       ========================================================================== */
+    const POSES = {
+      floor_press: {
+        prop: 'mat', hl: 'sh',
+        top:    { head: [38,102], sh: [54,106], el: [66,76],  ha: [68,46],  hip: [104,108], kn: [130,82], an: [148,112], ang: 0 },
+        bottom: { head: [38,102], sh: [54,106], el: [50,110], ha: [64,84],  hip: [104,108], kn: [130,82], an: [148,112], ang: 0 }
+      },
+      weighted_crunch: {
+        prop: 'mat', hl: 'hip',
+        top:    { head: [66,68],  sh: [74,82],  el: [84,72],  ha: [82,62],  hip: [104,108], kn: [128,80], an: [148,112], ang: 0 },
+        bottom: { head: [38,104], sh: [54,106], el: [62,92],  ha: [60,82],  hip: [104,108], kn: [128,80], an: [148,112], ang: 0 }
+      },
+      russian_twist: {
+        prop: 'mat', hl: 'hip',
+        top:    { head: [66,64],  sh: [74,78],  el: [92,82],  ha: [108,82], hip: [96,108],  kn: [122,86], an: [144,104], ang: 90 },
+        bottom: { head: [66,64],  sh: [74,78],  el: [62,88],  ha: [50,92],  hip: [96,108],  kn: [122,86], an: [144,104], ang: 90 }
+      },
+      hollow_hold: {
+        prop: 'mat', hl: 'hip',
+        top:    { head: [44,90],  sh: [60,100], el: [40,86],  ha: [24,76],  hip: [96,108],  kn: [124,98], an: [152,88],  noDb: true },
+        bottom: { head: [42,93],  sh: [60,101], el: [38,89],  ha: [22,80],  hip: [96,108],  kn: [124,100],an: [152,92],  noDb: true }
+      },
+      floor_fly: {
+        prop: 'mat', hl: 'sh',
+        top:    { head: [38,102], sh: [54,106], el: [64,74],  ha: [66,44],  hip: [104,108], kn: [130,82], an: [148,112], ang: 90 },
+        bottom: { head: [38,102], sh: [54,106], el: [46,104], ha: [32,86],  hip: [104,108], kn: [130,82], an: [148,112], ang: 35 }
+      },
+      one_arm_row: {
+        prop: 'bench', hl: 'sh',
+        top:    { head: [128,48], sh: [110,56], el: [86,44],  ha: [84,66],  hip: [68,66],   kn: [62,98],  an: [58,126],  ang: 0 },
+        bottom: { head: [128,48], sh: [110,56], el: [110,82], ha: [110,106],hip: [68,66],   kn: [62,98],  an: [58,126],  ang: 0 }
+      },
+      bent_row: {
+        prop: 'floor', hl: 'sh',
+        top:    { head: [126,46], sh: [108,56], el: [84,44],  ha: [86,68],  hip: [72,74],   kn: [78,100], an: [74,126],  ang: 0 },
+        bottom: { head: [126,46], sh: [108,56], el: [108,82], ha: [108,106],hip: [72,74],   kn: [78,100], an: [74,126],  ang: 0 }
+      },
+      overhead_press: {
+        prop: 'floor', hl: 'sh',
+        top:    { head: [90,34],  sh: [90,48],  el: [96,30],  ha: [94,14],  hip: [90,82],   kn: [90,105], an: [90,126],  ang: 0 },
+        bottom: { head: [90,34],  sh: [90,48],  el: [102,58], ha: [98,42],  hip: [90,82],   kn: [90,105], an: [90,126],  ang: 0 }
+      },
+      lateral_raise: {
+        prop: 'floor', hl: 'sh',
+        top:    { head: [90,32],  sh: [90,46],  el: [114,46], ha: [136,46], hip: [90,80],   kn: [90,104], an: [90,126],  ang: 0 },
+        bottom: { head: [90,32],  sh: [90,46],  el: [96,66],  ha: [98,84],  hip: [90,80],   kn: [90,104], an: [90,126],  ang: 0 }
+      },
+      reverse_fly: {
+        prop: 'floor', hl: 'sh',
+        top:    { head: [126,46], sh: [108,56], el: [108,36], ha: [108,18], hip: [72,74],   kn: [78,100], an: [74,126],  ang: 0 },
+        bottom: { head: [126,46], sh: [108,56], el: [108,82], ha: [108,106],hip: [72,74],   kn: [78,100], an: [74,126],  ang: 0 }
+      },
+      bicep_curl: {
+        prop: 'floor', hl: 'el',
+        top:    { head: [90,32],  sh: [90,46],  el: [92,66],  ha: [106,50], hip: [90,80],   kn: [90,104], an: [90,126],  ang: 0 },
+        bottom: { head: [90,32],  sh: [90,46],  el: [92,66],  ha: [94,86],  hip: [90,80],   kn: [90,104], an: [90,126],  ang: 0 }
+      },
+      hammer_curl: {
+        prop: 'floor', hl: 'el',
+        top:    { head: [90,32],  sh: [90,46],  el: [92,66],  ha: [106,50], hip: [90,80],   kn: [90,104], an: [90,126],  ang: 90 },
+        bottom: { head: [90,32],  sh: [90,46],  el: [92,66],  ha: [94,86],  hip: [90,80],   kn: [90,104], an: [90,126],  ang: 90 }
+      },
+      french_press: {
+        prop: 'floor', hl: 'el',
+        top:    { head: [90,34],  sh: [90,48],  el: [92,30],  ha: [90,14],  hip: [90,82],   kn: [90,105], an: [90,126],  ang: 90 },
+        bottom: { head: [90,34],  sh: [90,48],  el: [92,28],  ha: [76,42],  hip: [90,82],   kn: [90,105], an: [90,126],  ang: 45 }
+      },
+      squat: {
+        prop: 'floor', hl: 'kn',
+        top:    { head: [90,32],  sh: [90,46],  el: [92,66],  ha: [92,84],  hip: [90,80],   kn: [92,104], an: [88,126],  ang: 0 },
+        bottom: { head: [96,54],  sh: [90,68],  el: [92,86],  ha: [92,102], hip: [72,96],   kn: [104,98], an: [88,126],  ang: 0 }
+      },
+      lunge: {
+        prop: 'floor', hl: 'kn',
+        top:    { head: [92,32],  sh: [92,46],  el: [92,66],  ha: [92,84],  hip: [92,80],   kn: [96,104], an: [96,126],  bKn: [86,104], bAn: [84,126], ang: 0 },
+        bottom: { head: [94,52],  sh: [92,66],  el: [92,84],  ha: [92,102], hip: [88,96],   kn: [112,98], an: [112,126], bKn: [72,118], bAn: [54,124], ang: 0 }
+      },
+      split_squat: {
+        prop: 'rear_bench', hl: 'kn',
+        top:    { head: [96,32],  sh: [94,46],  el: [94,66],  ha: [94,84],  hip: [90,80],   kn: [102,104],an: [102,126], bKn: [72,96],  bAn: [48,92],  ang: 0 },
+        bottom: { head: [98,52],  sh: [94,66],  el: [94,84],  ha: [94,102], hip: [86,96],   kn: [108,98], an: [102,126], bKn: [68,116], bAn: [48,92],  ang: 0 }
+      },
+      calf_raise: {
+        prop: 'floor', hl: 'an',
+        top:    { head: [90,22],  sh: [90,36],  el: [92,56],  ha: [92,74],  hip: [90,70],   kn: [90,94],  an: [90,116],  ang: 0 },
+        bottom: { head: [90,32],  sh: [90,46],  el: [92,66],  ha: [92,84],  hip: [90,80],   kn: [90,104], an: [90,125],  ang: 0 }
+      },
+      rdl: {
+        prop: 'floor', hl: 'hip',
+        top:    { head: [90,32],  sh: [90,46],  el: [94,66],  ha: [96,84],  hip: [90,80],   kn: [92,104], an: [90,126],  ang: 0 },
+        bottom: { head: [126,56], sh: [108,64], el: [108,84], ha: [108,102],hip: [70,78],   kn: [84,104], an: [90,126],  ang: 0 }
+      },
+      glute_bridge: {
+        prop: 'mat', hl: 'hip',
+        top:    { head: [38,108], sh: [54,108], el: [72,108], ha: [88,82],  hip: [92,78],   kn: [122,78], an: [138,114], ang: 0 },
+        bottom: { head: [38,108], sh: [54,108], el: [72,108], ha: [88,104], hip: [92,108],  kn: [122,80], an: [138,114], ang: 0 }
+      },
+      plank: {
+        prop: 'mat', hl: 'hip',
+        top:    { head: [142,82], sh: [124,88], el: [124,110],ha: [136,110],hip: [82,94],   kn: [54,102], an: [28,110],  noDb: true },
+        bottom: { head: [142,84], sh: [124,90], el: [124,110],ha: [136,110],hip: [82,97],   kn: [54,104], an: [28,110],  noDb: true }
+      },
+      dead_bug: {
+        prop: 'mat', hl: 'hip',
+        top:    { head: [38,106], sh: [54,108], el: [54,84],  ha: [54,64],  hip: [98,108],  kn: [98,82],  an: [122,82],  noDb: true },
+        bottom: { head: [38,106], sh: [54,108], el: [36,96],  ha: [22,104], hip: [98,108],  kn: [124,102],an: [148,102], noDb: true }
+      },
+      wu_march: {
+        prop: 'mat', hl: 'hip',
+        top:    { head: [90,26],  sh: [90,42],  el: [106,52], ha: [118,40], hip: [90,78],   kn: [114,76], an: [112,104], bKn: [86,98],  bAn: [84,114],  noDb: true },
+        bottom: { head: [90,28],  sh: [90,44],  el: [76,56],  ha: [68,68],  hip: [90,78],   kn: [88,98],  an: [86,114],  bKn: [112,78], bAn: [110,104], noDb: true }
+      },
+      wu_circles: {
+        prop: 'mat', hl: 'sh',
+        top:    { head: [90,26],  sh: [90,42],  el: [114,34], ha: [136,26], hip: [90,78],   kn: [90,98],  an: [90,114],  bKn: [84,98],  bAn: [82,114],  noDb: true },
+        bottom: { head: [90,26],  sh: [90,42],  el: [114,50], ha: [136,58], hip: [90,78],   kn: [90,98],  an: [90,114],  bKn: [84,98],  bAn: [82,114],  noDb: true }
+      },
+      wu_catcow: {
+        prop: 'mat', hl: 'sh',
+        top:    { head: [132,74], sh: [114,82], el: [114,98], ha: [114,114],hip: [66,82],   kn: [66,102], an: [46,114],  noDb: true },
+        bottom: { head: [130,90], sh: [114,72], el: [114,94], ha: [114,114],hip: [66,74],   kn: [66,100], an: [46,114],  noDb: true }
+      },
+      wu_squat_hinge: {
+        prop: 'mat', hl: 'hip',
+        top:    { head: [94,28],  sh: [92,44],  el: [112,44], ha: [132,44], hip: [90,78],   kn: [92,98],  an: [90,114],  noDb: true },
+        bottom: { head: [102,48], sh: [94,62],  el: [116,60], ha: [136,58], hip: [72,92],   kn: [106,94], an: [90,114],  noDb: true }
+      },
+      wu_pushup: {
+        prop: 'mat', hl: 'sh',
+        top:    { head: [142,74], sh: [124,80], el: [124,98], ha: [124,114],hip: [82,92],   kn: [54,102], an: [28,112],  noDb: true },
+        bottom: { head: [142,96], sh: [124,102],el: [110,96], ha: [124,114],hip: [82,106],  kn: [54,110], an: [28,113],  noDb: true }
+      },
+      cd_walk: {
+        prop: 'pad', hl: 'an',
+        top:    { head: [92,28],  sh: [90,44],  el: [102,58], ha: [112,68], hip: [90,78],   kn: [104,98], an: [112,118], bKn: [78,98],  bAn: [70,118],  noDb: true },
+        bottom: { head: [92,28],  sh: [90,44],  el: [80,58],  ha: [72,68],  hip: [90,78],   kn: [80,98],  an: [72,118],  bKn: [102,98], bAn: [110,118], noDb: true }
+      },
+      cd_chest: {
+        prop: 'wall', hl: 'sh',
+        top:    { head: [88,28],  sh: [90,44],  el: [112,44], ha: [132,44], hip: [88,80],   kn: [90,104], an: [88,126],  noDb: true },
+        bottom: { head: [96,30],  sh: [98,46],  el: [116,44], ha: [132,44], hip: [94,80],   kn: [96,104], an: [92,126],  noDb: true }
+      },
+      cd_hamstring: {
+        prop: 'floor', hl: 'hip',
+        top:    { head: [92,30],  sh: [92,46],  el: [96,64],  ha: [100,80], hip: [90,80],   kn: [104,102],an: [112,124], bKn: [84,104], bAn: [80,126],  noDb: true },
+        bottom: { head: [120,56], sh: [106,66], el: [110,84], ha: [112,100],hip: [74,80],   kn: [98,102], an: [112,124], bKn: [82,104], bAn: [80,126],  noDb: true }
+      }
+    };
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function buildSvgPose(arch, alpha, isModal) {
+      const spec = POSES[arch] || POSES.floor_press;
+      const e = alpha < 0.5 ? 2 * alpha * alpha : 1 - Math.pow(-2 * alpha + 2, 2) / 2;
+      const p = {};
+      for (const k of Object.keys(spec.top)) {
+        if (Array.isArray(spec.top[k])) {
+          p[k] = [lerp(spec.top[k][0], spec.bottom[k][0], e), lerp(spec.top[k][1], spec.bottom[k][1], e)];
+        } else {
+          p[k] = spec.top[k];
+        }
+      }
+
+      const strokeMain = isModal ? '#f8fafc' : '#0f172a';
+      const strokeBack = isModal ? '#64748b' : '#94a3b8';
+      const propColor = isModal ? '#334155' : '#cbd5e1';
+      const sw = isModal ? 5.5 : 6.5;
+
+      let propSvg = '';
+      if (spec.prop === 'floor') {
+        propSvg = `<line x1="16" y1="128" x2="164" y2="128" stroke="${propColor}" stroke-width="3" stroke-linecap="round"/>`;
+      } else if (spec.prop === 'mat') {
+        propSvg = `<rect x="20" y="115" width="140" height="6" rx="3" fill="${propColor}"/>`;
+      } else if (spec.prop === 'pad') {
+        propSvg = `<rect x="22" y="119" width="136" height="8" rx="4" fill="#14b8a6" fill-opacity="0.35" stroke="#0f766e" stroke-width="2"/>`;
+      } else if (spec.prop === 'wall') {
+        propSvg = `<line x1="16" y1="128" x2="164" y2="128" stroke="${propColor}" stroke-width="3" stroke-linecap="round"/>
+                   <rect x="132" y="16" width="8" height="112" rx="2" fill="${propColor}"/>`;
+      } else if (spec.prop === 'bench') {
+        propSvg = `<line x1="16" y1="128" x2="164" y2="128" stroke="${propColor}" stroke-width="2.5"/>
+                   <rect x="44" y="88" width="92" height="7" rx="3" fill="${propColor}"/>
+                   <line x1="54" y1="95" x2="54" y2="128" stroke="${propColor}" stroke-width="4"/>
+                   <line x1="126" y1="95" x2="126" y2="128" stroke="${propColor}" stroke-width="4"/>`;
+      } else if (spec.prop === 'rear_bench') {
+        propSvg = `<line x1="16" y1="128" x2="164" y2="128" stroke="${propColor}" stroke-width="2.5"/>
+                   <rect x="24" y="94" width="34" height="34" rx="4" fill="none" stroke="${propColor}" stroke-width="3.5"/>`;
+      }
+
+      let backLeg = '';
+      if (p.bKn && p.bAn) {
+        backLeg = `<polyline points="${p.hip[0]},${p.hip[1]} ${p.bKn[0]},${p.bKn[1]} ${p.bAn[0]},${p.bAn[1]}"
+                    fill="none" stroke="${strokeBack}" stroke-width="${sw - 1}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+
+      let supportArm = '';
+      if (arch === 'one_arm_row') {
+        supportArm = `<line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="124" y2="88" stroke="${strokeBack}" stroke-width="${sw - 1}" stroke-linecap="round"/>`;
+      }
+
+      const hl = p[spec.hl] || p.sh;
+      const highlight = `<circle cx="${hl[0]}" cy="${hl[1]}" r="12" fill="#14b8a6" fill-opacity="0.28"/>
+                         <circle cx="${hl[0]}" cy="${hl[1]}" r="5" fill="#0f766e"/>`;
+
+      let dbProp = '';
+      if (!p.noDb) {
+        dbProp = `<g transform="translate(${p.ha[0]}, ${p.ha[1]}) rotate(${p.ang || 0})">
+                    <rect x="-11" y="-3" width="22" height="6" rx="2" fill="#94a3b8"/>
+                    <rect x="-13" y="-6.5" width="5.5" height="13" rx="1.8" fill="#f59e0b"/>
+                    <rect x="7.5" y="-6.5" width="5.5" height="13" rx="1.8" fill="#f59e0b"/>
+                  </g>`;
+      }
+
+      return `
+        ${propSvg}
+        ${backLeg}
+        ${supportArm}
+        ${highlight}
+        <line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="${p.hip[0]}" y2="${p.hip[1]}" stroke="${strokeMain}" stroke-width="${sw + 1}" stroke-linecap="round"/>
+        <polyline points="${p.hip[0]},${p.hip[1]} ${p.kn[0]},${p.kn[1]} ${p.an[0]},${p.an[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="${p.sh[0]},${p.sh[1]} ${p.el[0]},${p.el[1]} ${p.ha[0]},${p.ha[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw - 0.8}" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${p.head[0]}" cy="${p.head[1]}" r="${isModal ? 8.5 : 9.5}" fill="${strokeMain}"/>
+        ${dbProp}
+      `;
+    }
+
+    let modalRuntime = {
+      open: false,
+      arch: 'floor_press',
+      playing: true,
+      slowMo: false,
+      simSec: 0
+    };
+
+    function openFormModal(exObj, exSt) {
+      modalRuntime.open = true;
+      modalRuntime.arch = exObj.arch || 'floor_press';
+      modalRuntime.playing = true;
+      modalRuntime.simSec = 0;
+
+      document.getElementById('modalMuscleTag').textContent = exObj.muscle;
+      document.getElementById('modalTitle').textContent = exObj.name;
+      if (exObj.isRoutine) {
+        document.getElementById('modalLoadSub').textContent = `Duration: ${formatMMSS(exObj.sec)} • Bodyweight / Mobility Prep`;
+      } else {
+        document.getElementById('modalLoadSub').textContent = `Recommended: ${exSt.weight} kg ${exObj.dual ? 'pair' : 'single'} • ${exSt.sets} sets × ${exSt.reps} reps`;
+      }
+
+      const cues = FORM_GUIDES[exObj.arch] || FORM_GUIDES.floor_press;
+      document.getElementById('modalCueList').innerHTML = cues.map(line => {
+        const parts = line.split(':');
+        return `<li class="cue-item"><strong>${parts[0]}:</strong>${parts.slice(1).join(':')}</li>`;
+      }).join('');
+
+      document.getElementById('btnModalPlayPause').textContent = '⏸ Pause';
+      document.getElementById('btnModalSlowMo').textContent = '0.5x Slow-Mo: Off';
+      document.getElementById('formModalBackdrop').classList.add('open');
+    }
+
+    function closeFormModal() {
+      modalRuntime.open = false;
+      document.getElementById('formModalBackdrop').classList.remove('open');
+    }
+
+    let animClock = 0;
+    let prevFrameTime = null;
+
+    function animationTick(now) {
+      if (prevFrameTime === null) prevFrameTime = now;
+      const dt = Math.min(0.1, (now - prevFrameTime) / 1000);
+      prevFrameTime = now;
+      animClock += dt;
+
+      // 5s cycle: 0-3s lower, 3-4s hold, 4-5s lift
+      const mod = animClock % 5;
+      const alpha = mod < 3 ? (mod / 3) : (mod < 4 ? 1 : (1 - (mod - 4)));
+
+      const svgs = document.querySelectorAll('.card-anim-svg');
+      const cache = {};
+      svgs.forEach(svg => {
+        const a = svg.getAttribute('data-arch');
+        if (!cache[a]) cache[a] = buildSvgPose(a, alpha, false);
+        svg.innerHTML = cache[a];
+      });
+
+      if (modalRuntime.open) {
+        if (modalRuntime.playing) {
+          modalRuntime.simSec += dt * (modalRuntime.slowMo ? 0.5 : 1.0);
+        }
+        const mMod = modalRuntime.simSec % 5;
+        const mAlpha = mMod < 3 ? (mMod / 3) : (mMod < 4 ? 1 : (1 - (mMod - 4)));
+        const phaseTxt = mMod < 3 ? 'Lower (3s)' : (mMod < 4 ? 'Hold (1s)' : 'Lift (1s)');
+
+        document.getElementById('modalPhaseLabel').textContent = phaseTxt;
+        document.getElementById('modalSvgCanvas').innerHTML = buildSvgPose(modalRuntime.arch, mAlpha, true);
+      }
+
+      requestAnimationFrame(animationTick);
+    }
+
+    /* ==========================================================================
+       7. UI RENDERING
+       ========================================================================== */
+    function renderAll() {
+      const wk = appState.selectedWeek;
+      const dy = appState.selectedDay;
+      const rec = getDayRecord(wk, dy);
+      const dayMeta = DAYS.find(d => d.id === dy);
+
+      // 1. Ramadan Mode Button
+      const ramBtn = document.getElementById('btnRamadanMode');
+      const ramTxt = document.getElementById('ramadanBtnText');
+      if (appState.ramadanMode) {
+        ramBtn.classList.add('ramadan-on');
+        ramBtn.setAttribute('aria-pressed', 'true');
+        ramTxt.textContent = 'Ramadan: ON';
+      } else {
+        ramBtn.classList.remove('ramadan-on');
+        ramBtn.setAttribute('aria-pressed', 'false');
+        ramTxt.textContent = 'Ramadan Mode';
+      }
+
+      // 2. Week Tabs & Deload Button
+      document.querySelectorAll('.week-tab').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.week) === wk);
+      });
+      const deloadBtn = document.getElementById('btnDeload');
+      deloadBtn.classList.toggle('active', appState.week4Deload);
+      deloadBtn.setAttribute('aria-pressed', String(appState.week4Deload));
+
+      // 3. 7-Day Selector Bar (Mon -> Sun order)
+      const orderedDays = [1, 2, 3, 4, 5, 6, 0];
+      const dayGrid = document.getElementById('dayGridContainer');
+      dayGrid.innerHTML = orderedDays.map(dId => {
+        const dObj = DAYS.find(d => d.id === dId);
+        const dRec = getDayRecord(wk, dId);
+        const isActive = dId === dy;
+        let badge = '';
+        if (dId === 0) badge = '🌿';
+        else if (dRec.isFasting) badge = '🌙';
+        else if (dId === todayNative) badge = '•';
+
+        return `
+          <button type="button" class="day-btn ${isActive ? 'active' : ''}" data-day="${dId}">
+            <span>${dObj.short}</span>
+            <span class="day-badge">${badge}</span>
+          </button>
+        `;
+      }).join('');
+
+      // 4. Fed vs. Fasting Segmented Switch & Focus Card
+      const switchBox = document.getElementById('fedFastingSwitch');
+      const btnFed = document.getElementById('btnFedDay');
+      const btnFast = document.getElementById('btnFastingDay');
+      const fastBanner = document.getElementById('fastingAdviceBanner');
+      const recompMealEl = document.getElementById('recompMealPlan');
+
+      if (dy === 0) {
+        switchBox.classList.add('hidden');
+        fastBanner.classList.add('hidden');
+        recompMealEl.innerHTML = 'Deficit: -420 kcal (~0.45 kg/wk fat loss). <strong>Rest Day Split:</strong> 3 balanced meals (45–50g protein each) to repair muscle.';
+      } else {
+        switchBox.classList.remove('hidden');
+        btnFed.className = rec.isFasting ? 'seg-btn' : 'seg-btn fed-active';
+        btnFast.className = rec.isFasting ? 'seg-btn fast-active' : 'seg-btn';
+        fastBanner.classList.toggle('hidden', !rec.isFasting);
+        recompMealEl.innerHTML = rec.isFasting
+          ? 'Deficit: -420 kcal (~0.45 kg/wk fat loss). <strong>Fasting / Ramadan Split:</strong> Sahur (65g protein + slow carbs) + Iftar (80g protein, zero fried/sugary drinks).'
+          : 'Deficit: -420 kcal (~0.45 kg/wk fat loss). <strong>Fed Day Split:</strong> 3 meals (40g protein each) + post-workout whey/eggs (25g protein).';
+      }
+
+      document.getElementById('focusDayLabel').textContent = `${dayMeta.name}${dy === todayNative ? ' (Today)' : ''} • Week ${wk}`;
+      document.getElementById('focusPhaseTag').textContent = appState.week4Deload ? 'Deload Active' : WEEKS[wk].tag;
+      document.getElementById('focusSplitTitle').textContent = dayMeta.split;
+      document.getElementById('focusSplitDesc').textContent = `${dayMeta.desc} ${WEEKS[wk].note}`;
+
+      // 5. Settings Drawer State & Values
+      const drawerBody = document.getElementById('settingsDrawerBody');
+      const badgeTxt = document.getElementById('settingsBadgeText');
+      drawerBody.classList.toggle('hidden', !appState.settingsOpen);
+      badgeTxt.textContent = appState.settingsOpen ? 'Close Settings' : 'Open Settings';
+      document.getElementById('btnToggleSettings').setAttribute('aria-expanded', String(appState.settingsOpen));
+
+      document.getElementById('valBodyWeight').textContent = `${appState.bodyWeight} kg`;
+      document.getElementById('valPadDuration').textContent = `${rec.padDuration} min`;
+      document.getElementById('valPadSpeed').textContent = `${rec.padSpeed.toFixed(1)} km/h`;
+
+      const modeLabel = rec.padMode === 'off' ? 'Pad Off' : `${rec.padDuration}m @ ${rec.padSpeed.toFixed(1)} km/h`;
+      document.getElementById('settingsSummaryLine').textContent =
+        `${appState.bodyWeight} kg • ${rec.restSec}s rest • ${rec.tempo === 'slow' ? 'Slow 3-1-1' : 'Normal 2-0-1'} • ${modeLabel}`;
+
+      document.querySelectorAll('.rest-opt').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.rest) === rec.restSec);
+      });
+      document.querySelectorAll('.tempo-opt').forEach(b => {
+        b.classList.toggle('active', b.dataset.tempo === rec.tempo);
+      });
+      document.querySelectorAll('.pad-mode-opt').forEach(b => {
+        b.classList.toggle('active', b.dataset.pmode === rec.padMode);
+      });
+
+      const intBtn = document.getElementById('btnModeIntervals');
+      intBtn.disabled = rec.isFasting;
+      intBtn.title = rec.isFasting ? 'Disabled during Fasting to prevent dehydration' : '';
+
+      const prepBtn = document.getElementById('btnTogglePrepBlocks');
+      prepBtn.classList.toggle('active', appState.includePrepBlocks);
+      prepBtn.textContent = appState.includePrepBlocks ? 'Included: ON' : 'Included: OFF';
+
+      // 6. Render Step 1 (Warm-Up) + Step 2 (Strength) + Step 3 (Pad) + Step 4 (Cool-Down) OR Sunday Full Rest
+      const strengthSec = document.getElementById('strengthSection');
+      const padSec = document.getElementById('bodimaxSection');
+      const sunSec = document.getElementById('sundayRestSection');
+      const bottomBar = document.getElementById('stickyBottomBar');
+
+      if (dy === 0) {
+        strengthSec.classList.add('hidden');
+        padSec.classList.add('hidden');
+        bottomBar.classList.add('hidden');
+        sunSec.classList.remove('hidden');
+        updateWarmCoolUI();
+        renderSundayChecklist(rec);
+      } else {
+        sunSec.classList.add('hidden');
+        padSec.classList.remove('hidden');
+        bottomBar.classList.remove('hidden');
+        updateWarmCoolUI();
+
+        const exercises = WEEKS[wk].workouts[dy] || [];
+        if (exercises.length === 0) {
+          strengthSec.classList.add('hidden');
+        } else {
+          strengthSec.classList.remove('hidden');
+          renderExerciseCards(exercises, rec);
+        }
+        updatePadUI();
+      }
+
+      updateSimulationBar();
+      updateRestUI();
+    }
+
+    function renderExerciseCards(exercises, rec) {
+      const container = document.getElementById('exerciseListContainer');
+      let totalSets = 0;
+      let doneSets = 0;
+
+      container.innerHTML = exercises.map(ex => {
+        if (!rec.exState[ex.id]) {
+          rec.exState[ex.id] = { weight: ex.weight, sets: ex.sets, reps: ex.reps, done: Array(ex.sets).fill(false) };
+        }
+        const st = rec.exState[ex.id];
+        if (st.done.length !== st.sets) {
+          const prev = st.done.slice();
+          st.done = Array.from({ length: st.sets }, (_, i) => Boolean(prev[i]));
+        }
+
+        totalSets += st.sets;
+        const doneCount = st.done.filter(Boolean).length;
+        doneSets += doneCount;
+        const allDone = doneCount === st.sets && st.sets > 0;
+
+        const setButtonsHtml = st.done.map((isChecked, idx) => `
+          <button type="button" class="set-btn ${isChecked ? 'done' : ''}" data-exid="${ex.id}" data-setidx="${idx}">
+            ${isChecked ? '✓ ' : ''}Set ${idx + 1}
+          </button>
+        `).join('');
+
+        return `
+          <article class="ex-card ${allDone ? 'completed' : ''}">
+            <div class="ex-top">
+              <button type="button" class="anim-thumb-btn" data-guide-ex="${ex.id}" aria-label="View animation for ${ex.name}">
+                <svg class="card-anim-svg" data-arch="${ex.arch}" viewBox="0 0 180 140" width="72" height="56"></svg>
+                <span class="anim-thumb-label">▶ Form</span>
+              </button>
+
+              <div class="ex-info">
+                <h3 class="ex-name">${ex.name}</h3>
+                <p class="ex-cue">${ex.cue}</p>
+                <div class="ex-action-row">
+                  <button type="button" class="btn-form-guide" data-guide-ex="${ex.id}">
+                    ▶ Form Guide
+                  </button>
+                  <span style="font-size: 11px; font-weight: 700; color: var(--text-soft);">
+                    ${st.sets} sets × ${st.reps} reps${ex.dual ? '' : ' / side'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tappable 6 kg / 8 kg / 10 kg Weight Selector Pills -->
+            <div class="weight-pills">
+              <button type="button" class="w-pill ${st.weight === 6 ? 'active-6' : ''}" data-w-ex="${ex.id}" data-wval="6">6 kg</button>
+              <button type="button" class="w-pill ${st.weight === 8 ? 'active-8' : ''}" data-w-ex="${ex.id}" data-wval="8">8 kg</button>
+              <button type="button" class="w-pill ${st.weight === 10 ? 'active-10' : ''}" data-w-ex="${ex.id}" data-wval="10">10 kg</button>
+            </div>
+
+            <!-- Sets & Reps Inline Adjuster -->
+            <div class="sr-adjuster">
+              <div class="sr-group">
+                <span>Sets:</span>
+                <button type="button" class="sr-btn" data-adj="sets" data-delta="-1" data-exid="${ex.id}">−</button>
+                <span class="sr-num">${st.sets}</span>
+                <button type="button" class="sr-btn" data-adj="sets" data-delta="1" data-exid="${ex.id}">+</button>
+              </div>
+              <div class="sr-group">
+                <span>Reps:</span>
+                <button type="button" class="sr-btn" data-adj="reps" data-delta="-2" data-exid="${ex.id}">−</button>
+                <span class="sr-num">${st.reps}</span>
+                <button type="button" class="sr-btn" data-adj="reps" data-delta="2" data-exid="${ex.id}">+</button>
+              </div>
+            </div>
+
+            <!-- Set Completion Checkboxes -->
+            <div class="sets-row">
+              ${setButtonsHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.getElementById('setsCounterLabel').textContent = `${doneSets} / ${totalSets} Sets Done`;
+    }
+
+    function renderSundayChecklist(rec) {
+      const box = document.getElementById('sundayChecklistContainer');
+      box.innerHTML = SUNDAY_ITEMS.map(item => {
+        const checked = Boolean(rec.sundayChecks[item.id]);
+        return `
+          <button type="button" class="set-btn ${checked ? 'done' : ''}" data-sun-id="${item.id}"
+            style="text-align: left; padding: 10px 12px; display: flex; align-items: center; gap: 10px;">
+            <span>${checked ? '✓' : '○'}</span>
+            <span style="font-size: 12px;">${item.text}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       8. UNIFIED EVENT WIRING (DIRECT LISTENERS + DOCUMENT DELEGATION)
+       ========================================================================== */
+    function initApp() {
+      const initialRec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      restRuntime.secondsLeft = initialRec.restSec;
+
+      // 1. Ramadan Mode Toggle
+      document.getElementById('btnRamadanMode').addEventListener('click', () => {
+        appState.ramadanMode = !appState.ramadanMode;
+        for (let w = 1; w <= 4; w++) {
+          for (let d = 1; d <= 6; d++) {
+            const key = `${w}_${d}`;
+            appState.dayRecords[key] = buildFreshDayRecord(w, d, getDefaultFastingForDay(d));
+          }
+        }
+        resetRestTimer();
+        resetPadTimer();
+        resetWarmTimer();
+        resetCoolTimer();
+        persist();
+        renderAll();
+        showToast(appState.ramadanMode ? '🌙 Ramadan Mode ON (Mon–Sat Fasting)' : 'Ramadan Mode OFF');
+      });
+
+      // 2. Reset Today Button
+      document.getElementById('btnResetToday').addEventListener('click', () => {
+        const w = appState.selectedWeek;
+        const d = appState.selectedDay;
+        const keepFast = getDayRecord(w, d).isFasting;
+        appState.dayRecords[`${w}_${d}`] = buildFreshDayRecord(w, d, keepFast);
+        resetRestTimer();
+        resetPadTimer();
+        resetWarmTimer();
+        resetCoolTimer();
+        persist();
+        renderAll();
+        showToast('🔄 Today reset to fresh defaults');
+      });
+
+      // 3. Week 1–4 Tabs
+      document.querySelectorAll('.week-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.selectedWeek = Number(btn.dataset.week);
+          resetRestTimer();
+          resetPadTimer();
+          resetWarmTimer();
+          resetCoolTimer();
+          persist();
+          renderAll();
+          showToast(`Switched to Week ${appState.selectedWeek}`);
+        });
+      });
+
+      // 4. Next Week Button
+      document.getElementById('btnNextWeek').addEventListener('click', () => {
+        appState.selectedWeek = (appState.selectedWeek % 4) + 1;
+        resetRestTimer();
+        resetPadTimer();
+        resetWarmTimer();
+        resetCoolTimer();
+        persist();
+        renderAll();
+        showToast(`Advanced to Week ${appState.selectedWeek}`);
+      });
+
+      // 5. Deload Toggle Pill
+      document.getElementById('btnDeload').addEventListener('click', () => {
+        appState.week4Deload = !appState.week4Deload;
+        for (let d = 1; d <= 6; d++) {
+          const isFast = getDayRecord(appState.selectedWeek, d).isFasting;
+          appState.dayRecords[`${appState.selectedWeek}_${d}`] = buildFreshDayRecord(appState.selectedWeek, d, isFast);
+        }
+        persist();
+        renderAll();
+        showToast(appState.week4Deload ? 'Deload Mode ON (2 sets)' : 'Deload Mode OFF');
+      });
+
+      // 6. Fed vs. Fasting Segmented Switch
+      document.getElementById('btnFedDay').addEventListener('click', () => {
+        const w = appState.selectedWeek;
+        const d = appState.selectedDay;
+        if (!getDayRecord(w, d).isFasting) return;
+        appState.dayRecords[`${w}_${d}`] = buildFreshDayRecord(w, d, false);
+        resetRestTimer();
+        resetPadTimer();
+        persist();
+        renderAll();
+        showToast('☀️ Fed / Normal Day preset applied');
+      });
+
+      document.getElementById('btnFastingDay').addEventListener('click', () => {
+        const w = appState.selectedWeek;
+        const d = appState.selectedDay;
+        if (getDayRecord(w, d).isFasting) return;
+        appState.dayRecords[`${w}_${d}`] = buildFreshDayRecord(w, d, true);
+        resetRestTimer();
+        resetPadTimer();
+        persist();
+        renderAll();
+        showToast('🌙 Fasting Day preset applied');
+      });
+
+      // 7. Collapsible Settings Drawer Toggle
+      document.getElementById('btnToggleSettings').addEventListener('click', () => {
+        appState.settingsOpen = !appState.settingsOpen;
+        persist();
+        renderAll();
+      });
+
+      // 8. Body Weight − / +
+      document.getElementById('btnBwMinus').addEventListener('click', () => {
+        appState.bodyWeight = Math.max(45, appState.bodyWeight - 1);
+        persist();
+        renderAll();
+      });
+      document.getElementById('btnBwPlus').addEventListener('click', () => {
+        appState.bodyWeight = Math.min(130, appState.bodyWeight + 1);
+        persist();
+        renderAll();
+      });
+
+      // 9. Rest Option Buttons
+      document.querySelectorAll('.rest-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          rec.restSec = Number(btn.dataset.rest);
+          resetRestTimer();
+          persist();
+          renderAll();
+        });
+      });
+
+      // 10. Tempo Option Buttons
+      document.querySelectorAll('.tempo-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          rec.tempo = btn.dataset.tempo;
+          persist();
+          renderAll();
+        });
+      });
+
+      // 11. Global Dumbbell Quick-Set Buttons
+      document.querySelectorAll('.global-w-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wVal = Number(btn.dataset.gweight);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          Object.keys(rec.exState).forEach(exId => {
+            rec.exState[exId].weight = wVal;
+          });
+          persist();
+          renderAll();
+          showToast(`All exercises set to ${wVal} kg`);
+        });
+      });
+
+      // 12. Bodimax Mode Option Buttons
+      document.querySelectorAll('.pad-mode-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.pmode;
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          if (mode === 'intervals' && rec.isFasting) return;
+          rec.padMode = mode;
+          if (mode === 'steady') { rec.padSpeed = rec.isFasting ? 5.0 : 5.5; if (rec.padDuration === 0) rec.padDuration = 30; }
+          if (mode === 'power')  { rec.padSpeed = 5.8; if (rec.padDuration === 0) rec.padDuration = 30; }
+          if (mode === 'intervals') { rec.padSpeed = 7.8; if (rec.padDuration === 0) rec.padDuration = 30; }
+          if (mode === 'off') { rec.padDuration = 0; }
+          resetPadTimer();
+          persist();
+          renderAll();
+        });
+      });
+
+      // 13. Pad Duration & Speed Steppers
+      document.getElementById('btnPadDurMinus').addEventListener('click', () => {
+        const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+        if (rec.padMode === 'off') rec.padMode = 'steady';
+        rec.padDuration = Math.max(10, (rec.padDuration || 30) - 5);
+        resetPadTimer();
+        persist();
+        renderAll();
+      });
+      document.getElementById('btnPadDurPlus').addEventListener('click', () => {
+        const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+        if (rec.padMode === 'off') rec.padMode = 'steady';
+        rec.padDuration = Math.min(90, (rec.padDuration || 30) + 5);
+        resetPadTimer();
+        persist();
+        renderAll();
+      });
+      document.getElementById('btnPadSpdMinus').addEventListener('click', () => {
+        const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+        rec.padSpeed = Math.max(3.5, Math.round((rec.padSpeed - 0.5) * 10) / 10);
+        persist();
+        renderAll();
+      });
+      document.getElementById('btnPadSpdPlus').addEventListener('click', () => {
+        const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+        rec.padSpeed = Math.min(8.5, Math.round((rec.padSpeed + 0.5) * 10) / 10);
+        persist();
+        renderAll();
+      });
+
+      // 14. Bodimax Pad Timer Buttons
+      document.getElementById('btnPadStart').addEventListener('click', startPadTimer);
+      document.getElementById('btnPadPause').addEventListener('click', pausePadTimer);
+      document.getElementById('btnPadReset').addEventListener('click', () => {
+        resetPadTimer();
+        showToast('Pad timer reset');
+      });
+
+      // 14b. Warm-Up & Cool-Down Toggle and Timer Controls
+      document.getElementById('btnTogglePrepBlocks').addEventListener('click', () => {
+        appState.includePrepBlocks = !appState.includePrepBlocks;
+        persist();
+        renderAll();
+        showToast(appState.includePrepBlocks ? 'Warm-Up & Cool-Down ON' : 'Warm-Up & Cool-Down Hidden');
+      });
+
+      document.getElementById('btnWarmStart').addEventListener('click', startWarmTimer);
+      document.getElementById('btnWarmPause').addEventListener('click', pauseWarmTimer);
+      document.getElementById('btnWarmSkip').addEventListener('click', skipWarmStep);
+      document.getElementById('btnWarmReset').addEventListener('click', () => {
+        resetWarmTimer();
+        showToast('Warm-Up reset');
+      });
+
+      document.getElementById('btnCoolStart').addEventListener('click', startCoolTimer);
+      document.getElementById('btnCoolPause').addEventListener('click', pauseCoolTimer);
+      document.getElementById('btnCoolSkip').addEventListener('click', skipCoolStep);
+      document.getElementById('btnCoolReset').addEventListener('click', () => {
+        resetCoolTimer();
+        showToast('Cool-Down reset');
+      });
+
+      document.getElementById('btnWarmActivePreview').addEventListener('click', () => {
+        const st = WARMUP_STEPS[warmRuntime.stepIdx] || WARMUP_STEPS[0];
+        openFormModal({ name: st.title, arch: st.arch, muscle: st.muscle, sec: st.sec, isRoutine: true }, null);
+      });
+      document.getElementById('btnCoolActivePreview').addEventListener('click', () => {
+        const st = COOLDOWN_STEPS[coolRuntime.stepIdx] || COOLDOWN_STEPS[0];
+        openFormModal({ name: st.title, arch: st.arch, muscle: st.muscle, sec: st.sec, isRoutine: true }, null);
+      });
+
+      // 15. Sticky Bottom Rest & Tempo Buttons
+      document.getElementById('btnRestStart').addEventListener('click', () => startRestTimer());
+      document.getElementById('btnRestPause').addEventListener('click', pauseRestTimer);
+      document.getElementById('btnRestReset').addEventListener('click', resetRestTimer);
+      document.getElementById('btnRestPlus15').addEventListener('click', () => {
+        restRuntime.secondsLeft += 15;
+        updateRestUI();
+      });
+      document.getElementById('btnTempoPacer').addEventListener('click', toggleTempoPacer);
+
+      // 16. Modal Controls
+      document.getElementById('btnCloseModal').addEventListener('click', closeFormModal);
+      document.getElementById('formModalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'formModalBackdrop') closeFormModal();
+      });
+      document.getElementById('btnModalPlayPause').addEventListener('click', () => {
+        modalRuntime.playing = !modalRuntime.playing;
+        document.getElementById('btnModalPlayPause').textContent = modalRuntime.playing ? '⏸ Pause' : '▶ Play';
+      });
+      document.getElementById('btnModalSlowMo').addEventListener('click', () => {
+        modalRuntime.slowMo = !modalRuntime.slowMo;
+        document.getElementById('btnModalSlowMo').textContent = modalRuntime.slowMo ? '0.5x Slow-Mo: ON' : '0.5x Slow-Mo: Off';
+      });
+
+      // 17. Event Delegation for Dynamically Rendered Day Buttons & Exercise Controls
+      document.addEventListener('click', (e) => {
+        const dayBtn = e.target.closest('.day-btn');
+        if (dayBtn) {
+          appState.selectedDay = Number(dayBtn.dataset.day);
+          resetRestTimer();
+          resetPadTimer();
+          resetWarmTimer();
+          resetCoolTimer();
+          persist();
+          renderAll();
+          return;
+        }
+
+        const warmBtn = e.target.closest('[data-warm-id]');
+        if (warmBtn) {
+          const wId = warmBtn.dataset.warmId;
+          const wIdx = Number(warmBtn.dataset.warmIdx);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          rec.warmupDone[wId] = !rec.warmupDone[wId];
+          warmRuntime.stepIdx = wIdx;
+          warmRuntime.secondsLeft = WARMUP_STEPS[wIdx].sec;
+          persist();
+          updateWarmCoolUI();
+          return;
+        }
+
+        const coolBtn = e.target.closest('[data-cool-id]');
+        if (coolBtn) {
+          const cId = coolBtn.dataset.coolId;
+          const cIdx = Number(coolBtn.dataset.coolIdx);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          rec.cooldownDone[cId] = !rec.cooldownDone[cId];
+          coolRuntime.stepIdx = cIdx;
+          coolRuntime.secondsLeft = COOLDOWN_STEPS[cIdx].sec;
+          persist();
+          updateWarmCoolUI();
+          return;
+        }
+
+        const routineGuideBtn = e.target.closest('[data-guide-routine]');
+        if (routineGuideBtn) {
+          const kind = routineGuideBtn.dataset.guideRoutine;
+          const idx = Number(routineGuideBtn.dataset.routineIdx);
+          const list = kind === 'warm' ? WARMUP_STEPS : COOLDOWN_STEPS;
+          const st = list[idx];
+          if (st) {
+            openFormModal({ name: st.title, arch: st.arch, muscle: st.muscle, sec: st.sec, isRoutine: true }, null);
+          }
+          return;
+        }
+
+        const guideBtn = e.target.closest('[data-guide-ex]');
+        if (guideBtn) {
+          const exId = guideBtn.dataset.guideEx;
+          const list = WEEKS[appState.selectedWeek].workouts[appState.selectedDay] || [];
+          const exObj = list.find(item => item.id === exId);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          if (exObj && rec.exState[exId]) {
+            openFormModal(exObj, rec.exState[exId]);
+          }
+          return;
+        }
+
+        const wBtn = e.target.closest('.w-pill');
+        if (wBtn) {
+          const exId = wBtn.dataset.wEx;
+          const wVal = Number(wBtn.dataset.wval);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          if (rec.exState[exId]) {
+            rec.exState[exId].weight = wVal;
+            persist();
+            renderAll();
+            showToast(`Weight set to ${wVal} kg`);
+          }
+          return;
+        }
+
+        const srBtn = e.target.closest('.sr-btn');
+        if (srBtn) {
+          const exId = srBtn.dataset.exid;
+          const field = srBtn.dataset.adj;
+          const delta = Number(srBtn.dataset.delta);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          const st = rec.exState[exId];
+          if (st) {
+            if (field === 'sets') {
+              st.sets = Math.min(5, Math.max(2, st.sets + delta));
+            } else if (field === 'reps') {
+              st.reps = Math.min(24, Math.max(6, st.reps + delta));
+            }
+            persist();
+            renderAll();
+          }
+          return;
+        }
+
+        const setBtn = e.target.closest('.set-btn[data-exid]');
+        if (setBtn) {
+          const exId = setBtn.dataset.exid;
+          const idx = Number(setBtn.dataset.setidx);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          const st = rec.exState[exId];
+          if (st) {
+            const wasDone = Boolean(st.done[idx]);
+            st.done[idx] = !wasDone;
+            persist();
+            renderAll();
+            if (!wasDone) {
+              SoundFX.beep(640, 0.08);
+              startRestTimer(rec.restSec);
+            }
+          }
+          return;
+        }
+
+        const sunBtn = e.target.closest('[data-sun-id]');
+        if (sunBtn) {
+          const sId = sunBtn.dataset.sunId;
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          rec.sundayChecks[sId] = !rec.sundayChecks[sId];
+          persist();
+          renderAll();
+        }
+      });
+
+      renderAll();
+      requestAnimationFrame(animationTick);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

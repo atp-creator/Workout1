@@ -1237,8 +1237,8 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 480px;
-      max-height: 92vh;
+      max-width: 640px;
+      max-height: 96vh;
       overflow-y: auto;
       background: #ffffff;
       border-radius: 22px 22px 0 0;
@@ -1259,7 +1259,7 @@
     .anim-stage {
       background: #0f172a;
       border-radius: var(--radius-lg);
-      padding: 12px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1282,7 +1282,9 @@
 
     .anim-canvas-box {
       width: 100%;
-      height: 190px;
+      height: auto;
+      aspect-ratio: 180 / 140;
+      max-height: 62vh;
       background: #020617;
       border-radius: var(--radius-md);
       display: flex;
@@ -1348,6 +1350,38 @@
     .install-help h3 { margin:0 0 8px; font-size:16px; }
     .install-help ol { margin:0 0 12px; padding-left:20px; color:var(--text-muted); font-size:13.5px; }
     .install-help li { margin-bottom:6px; }
+      /* Big View (distance watching) */
+    .big-view { display:none; position:fixed; inset:0; z-index:90; background:#020617; color:#f8fafc;
+      flex-direction:column; padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px)); }
+    .big-view.open { display:flex; }
+    .bv-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .bv-name { font-size:clamp(16px,4.5vw,28px); font-weight:800; line-height:1.15; }
+    .bv-rep { font-size:clamp(14px,4vw,24px); font-weight:800; color:#fbbf24; white-space:nowrap; }
+    .bv-stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
+    .bv-stage svg { width:100%; height:100%; max-height:100%; }
+    .bv-phase { text-align:center; font-weight:900; letter-spacing:.02em; line-height:1;
+      font-size:clamp(44px,15vw,120px); color:#5eead4; }
+    .bv-phase.hold { color:#fbbf24; } .bv-phase.lift { color:#f87171; }
+    .bv-count { text-align:center; font-weight:900; font-size:clamp(60px,22vw,170px); line-height:1; color:#fff; }
+    .bv-ctrls { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; }
+    .bv-ctrls button { min-height:56px; font-size:15px; font-weight:800; border-radius:14px;
+      background:#1e293b; color:#f8fafc; border:1px solid #334155; }
+    .bv-ctrls button.on { background:#0f766e; border-color:#0f766e; }
+    .big-view.wide.open { display:grid; grid-template-columns:1.6fr 1fr; grid-template-rows:auto 1fr auto; gap:6px 14px; }
+    .big-view.wide .bv-top { grid-column:1 / 3; }
+    .big-view.wide .bv-stage { grid-column:1; grid-row:2 / 4; }
+    .big-view.wide .bv-side { grid-column:2; grid-row:2; display:flex; flex-direction:column; justify-content:center; }
+    .big-view.wide .bv-ctrls { grid-column:2; grid-row:3; grid-template-columns:1fr 1fr; }
+    .big-view.wide .bv-phase { font-size:clamp(36px,13vh,100px); }
+    .big-view.wide .bv-count { font-size:clamp(50px,30vh,190px); }
+    .big-view.rot { top:0; left:100vw; right:auto; bottom:auto; width:100vh; height:100vw;
+      transform-origin:top left; transform:rotate(90deg); }
+    .bv-ctrls { grid-template-columns:1fr 1fr 1fr 1fr; }
+    .bv-ctrls button { padding:0 4px; font-size:13px; }
+    .bv-sub { font-size:clamp(12px,3.4vw,20px); font-weight:700; color:#94a3b8; margin-top:2px; }
+    .bv-phase.rest { color:#60a5fa; } .bv-phase.ready { color:#fbbf24; } .bv-phase.prep { color:#a78bfa; } .bv-phase.done { color:#34d399; }
+    .bv-ctrls { grid-template-columns:repeat(3,1fr) !important; }
+    .big-view.wide .bv-ctrls { grid-template-columns:repeat(3,1fr) !important; }
   </style>
 </head>
 <body>
@@ -1459,6 +1493,9 @@
       </div>
       <h2 class="focus-title" id="focusSplitTitle">Upper Body A — Push, Pull &amp; Abs</h2>
       <p class="focus-desc" id="focusSplitDesc">Build chest, back, and shoulder shape with controlled 3-second lowering.</p>
+      <button type="button" id="btnGuidedStart" class="btn-primary" style="width:100%;min-height:54px;font-size:16px;margin:10px 0 4px;background:#f59e0b;border-color:#f59e0b;color:#0f172a;border-radius:14px;">
+        ▶ START WORKOUT (Big Guided View)
+      </button>
 
       <!-- Personalized Calorie & Protein Recomposition Bar -->
       <div class="recomp-strip" id="recompTargetStrip">
@@ -1743,7 +1780,7 @@
           <span style="color: #94a3b8; font-weight: 700;">Lower 3s → Hold 1s → Lift 1s</span>
         </div>
         <div class="anim-canvas-box">
-          <svg id="modalSvgCanvas" viewBox="0 0 180 140" width="240" height="186"></svg>
+          <svg id="modalSvgCanvas" viewBox="0 0 180 140" style="width:100%;height:100%;display:block;"></svg>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
           <button type="button" id="btnModalPlayPause" class="btn-primary">⏸ Pause</button>
@@ -1751,6 +1788,9 @@
             0.5x Slow-Mo: Off
           </button>
         </div>
+        <button type="button" id="btnBigView" class="btn-primary" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;min-height:48px;font-size:14px;">
+          🔭 Big View (watch from a distance)
+        </button>
       </div>
 
       <div>
@@ -1759,6 +1799,27 @@
           <!-- Populated dynamically -->
         </ul>
       </div>
+    </div>
+  </div>
+
+
+  <div class="big-view" id="bigView" role="dialog" aria-modal="true">
+    <div class="bv-top">
+      <div><div class="bv-name" id="bvName">Exercise</div><div class="bv-sub" id="bvSub"></div></div>
+      <div class="bv-rep" id="bvRep">Rep 1</div>
+    </div>
+    <div class="bv-stage"><svg id="bvSvg" viewBox="0 0 180 140"></svg></div>
+    <div class="bv-side">
+      <div class="bv-phase" id="bvPhase">LOWER</div>
+      <div class="bv-count" id="bvCount">3</div>
+    </div>
+    <div class="bv-ctrls">
+      <button type="button" id="bvBack">⏮ Back</button>
+      <button type="button" id="bvPlay">⏸ Pause</button>
+      <button type="button" id="bvNext">⏭ Next</button>
+      <button type="button" id="bvSound" class="on">🔊 Sound ON</button>
+      <button type="button" id="bvRotate">↻ Rotate</button>
+      <button type="button" id="bvClose">✕ Close</button>
     </div>
   </div>
 
@@ -3005,7 +3066,7 @@
 
     function lerp(a, b, t) { return a + (b - a) * t; }
 
-    function buildSvgPose(arch, alpha, isModal) {
+    function buildSvgPose(arch, alpha, isModal, big) {
       const spec = POSES[arch] || POSES.floor_press;
       const e = alpha < 0.5 ? 2 * alpha * alpha : 1 - Math.pow(-2 * alpha + 2, 2) / 2;
       const p = {};
@@ -3020,7 +3081,7 @@
       const strokeMain = isModal ? '#f8fafc' : '#0f172a';
       const strokeBack = isModal ? '#64748b' : '#94a3b8';
       const propColor = isModal ? '#334155' : '#cbd5e1';
-      const sw = isModal ? 5.5 : 6.5;
+      const sw = big ? 8 : (isModal ? 5.5 : 6.5);
 
       let propSvg = '';
       if (spec.prop === 'floor') {
@@ -3074,7 +3135,7 @@
         <line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="${p.hip[0]}" y2="${p.hip[1]}" stroke="${strokeMain}" stroke-width="${sw + 1}" stroke-linecap="round"/>
         <polyline points="${p.hip[0]},${p.hip[1]} ${p.kn[0]},${p.kn[1]} ${p.an[0]},${p.an[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
         <polyline points="${p.sh[0]},${p.sh[1]} ${p.el[0]},${p.el[1]} ${p.ha[0]},${p.ha[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw - 0.8}" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="${p.head[0]}" cy="${p.head[1]}" r="${isModal ? 8.5 : 9.5}" fill="${strokeMain}"/>
+        <circle cx="${p.head[0]}" cy="${p.head[1]}" r="${big ? 11 : (isModal ? 8.5 : 9.5)}" fill="${strokeMain}"/>
         ${dbProp}
       `;
     }
@@ -3112,7 +3173,153 @@
       document.getElementById('formModalBackdrop').classList.add('open');
     }
 
+
+    /* ===== Guided Workout (Big View follows the training sequence) ===== */
+    const guided = { active: false, steps: [], i: 0, t: 0, playing: true, lastBeepSec: -1, lastPhase: -1 };
+
+    function buildGuidedSteps() {
+      const wk = appState.selectedWeek, day = appState.selectedDay;
+      const rec = getDayRecord(wk, day);
+      const list = (WEEKS[wk] && WEEKS[wk].workouts[day]) ? WEEKS[wk].workouts[day] : [];
+      const steps = [];
+      if (appState.includePrepBlocks) {
+        WARMUP_STEPS.forEach((w, k) => steps.push({ kind: 'prep', label: 'WARM-UP', name: w.title, sub: 'Warm-up ' + (k + 1) + '/' + WARMUP_STEPS.length, arch: w.arch, dur: w.sec, mark: ['warm', w.id] }));
+      }
+      list.forEach((ex, exIdx) => {
+        const st = rec.exState[ex.id];
+        if (!st) return;
+        for (let sIdx = 0; sIdx < st.sets; sIdx++) {
+          const load = st.weight + ' kg ' + (ex.dual ? 'pair' : 'single');
+          steps.push({ kind: 'set', name: ex.name, sub: 'Set ' + (sIdx + 1) + '/' + st.sets + ' • ' + load + ' • ' + st.reps + ' reps',
+            arch: ex.arch, reps: st.reps, dur: 5 + st.reps * 5, mark: ['set', ex.id, sIdx] });
+          const isLastSet = sIdx === st.sets - 1;
+          const nextEx = list[exIdx + 1];
+          const isVeryLast = isLastSet && !nextEx;
+          if (!isVeryLast) {
+            const nextName = isLastSet ? nextEx.name : ex.name + ' — set ' + (sIdx + 2);
+            const nextArch = isLastSet ? nextEx.arch : ex.arch;
+            steps.push({ kind: 'rest', name: 'Up next: ' + nextName, sub: 'Rest • breathe & shake out', arch: nextArch, dur: rec.restSec || 60 });
+          }
+        }
+      });
+      if (appState.includePrepBlocks) {
+        steps.push({ kind: 'rest', name: 'Up next: Cool-Down', sub: 'Catch your breath', arch: COOLDOWN_STEPS[0].arch, dur: 15 });
+        COOLDOWN_STEPS.forEach((c, k) => steps.push({ kind: 'prep', label: 'COOL-DOWN', name: c.title, sub: 'Cool-down ' + (k + 1) + '/' + COOLDOWN_STEPS.length, arch: c.arch, dur: c.sec, mark: ['cool', c.id] }));
+      }
+      return steps;
+    }
+
+    function guidedMarkDone(step) {
+      if (!step || !step.mark) return;
+      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      if (step.mark[0] === 'warm') rec.warmupDone[step.mark[1]] = true;
+      else if (step.mark[0] === 'cool') rec.cooldownDone[step.mark[1]] = true;
+      else if (step.mark[0] === 'set' && rec.exState[step.mark[1]]) rec.exState[step.mark[1]].done[step.mark[2]] = true;
+      persist();
+      renderAll();
+    }
+
+    function guidedGo(newIdx) {
+      guided.i = Math.max(0, newIdx);
+      guided.t = 0; guided.lastBeepSec = -1; guided.lastPhase = -1;
+      if (guided.i >= guided.steps.length) {
+        guided.i = guided.steps.length;
+        try { SoundFX.chime(); } catch (e) {}
+        if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {} }
+      }
+    }
+
+    function startGuidedWorkout() {
+      const steps = buildGuidedSteps();
+      if (!steps.length) { showToast('Rest day — no workout to start'); return; }
+      try { SoundFX.ensure(); } catch (e) {}
+      guided.steps = steps; guided.active = true; guided.playing = true;
+      guidedGo(0);
+      openBigView(true);
+    }
+
+    // Returns what the Big View should show right now; advances the timeline.
+    function guidedFrame(dt) {
+      if (guided.playing && guided.i < guided.steps.length) guided.t += dt;
+      let st = guided.steps[guided.i];
+      if (st && guided.t >= st.dur) {
+        guidedMarkDone(st);
+        guidedGo(guided.i + 1);
+        st = guided.steps[guided.i];
+      }
+      const total = guided.steps.length;
+      if (!st) {
+        return { name: '🎉 Workout complete!', sub: 'Great work — all ' + total + ' steps done', phase: 'DONE', cls: 'done', count: '✓', rep: '', alpha: 0, arch: guided.steps[0] ? guided.steps[0].arch : 'floor_press', beep: -1 };
+      }
+      const left = st.dur - guided.t;
+      const prog = 'Step ' + (guided.i + 1) + '/' + total;
+      if (st.kind === 'rest') {
+        const a = (guided.t % 5) / 5;
+        return { name: st.name, sub: st.sub, phase: 'REST', cls: 'rest', count: Math.max(1, Math.ceil(left)), rep: prog, alpha: a < 0.5 ? a * 2 : 2 - a * 2, arch: st.arch, beep: left <= 3 ? 1 : -1, beepKey: Math.ceil(left) };
+      }
+      if (st.kind === 'prep') {
+        const m = guided.t % 5;
+        const alpha = m < 3 ? m / 3 : (m < 4 ? 1 : 1 - (m - 4));
+        return { name: st.name, sub: st.sub, phase: st.label, cls: 'prep', count: formatMMSS(left), rep: prog, alpha, arch: st.arch, beep: left <= 3 ? 1 : -1, beepKey: Math.ceil(left) };
+      }
+      // set
+      if (guided.t < 5) {
+        const l = 5 - guided.t;
+        return { name: st.name, sub: st.sub, phase: 'GET READY', cls: 'ready', count: Math.max(1, Math.ceil(l)), rep: prog, alpha: 0, arch: st.arch, beep: 1, beepKey: Math.ceil(l) };
+      }
+      const rt = guided.t - 5;
+      const m = rt % 5;
+      const phase = m < 3 ? 0 : (m < 4 ? 1 : 2);
+      const alpha = m < 3 ? m / 3 : (m < 4 ? 1 : 1 - (m - 4));
+      const cl = phase === 0 ? 3 - m : (phase === 1 ? 4 - m : 5 - m);
+      return { name: st.name, sub: st.sub, phase: ['LOWER', 'HOLD', 'LIFT'][phase], cls: ['', 'hold', 'lift'][phase],
+        count: Math.max(1, Math.ceil(cl)), rep: 'Rep ' + Math.min(st.reps, Math.floor(rt / 5) + 1) + '/' + st.reps, alpha, arch: st.arch,
+        tone: phase, phaseKey: guided.i + '_' + Math.floor(rt / 5) + '_' + phase };
+    }
+
+    const bigRuntime = { open: false, playing: true, slowMo: false, sound: true, simSec: 0, arch: 'floor_press', lastPhase: -1, lock: null };
+
+    async function openBigView(isGuided) {
+      bigRuntime.guided = isGuided === true;
+      bigRuntime.open = true;
+      bigRuntime.arch = modalRuntime.arch;
+      bigRuntime.simSec = 0;
+      bigRuntime.slowMo = modalRuntime.slowMo;
+      bigRuntime.playing = true;
+      bigRuntime.lastPhase = -1;
+      document.getElementById('bvName').textContent = document.getElementById('modalTitle').textContent;
+      document.getElementById('bvSub').textContent = '';
+      document.getElementById('bvPlay').textContent = '⏸ Pause';
+      document.getElementById('bigView').classList.add('open');
+      updateBigLayout();
+      try {
+        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+      } catch (e) {}
+      updateBigLayout();
+      try { if (navigator.wakeLock) bigRuntime.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+
+    function updateBigLayout() {
+      const bv = document.getElementById('bigView');
+      const rotated = bv.classList.contains('rot');
+      const wide = rotated || window.innerWidth > window.innerHeight;
+      bv.classList.toggle('wide', wide);
+    }
+    window.addEventListener('resize', updateBigLayout);
+
+    function closeBigView() {
+      guided.active = false; bigRuntime.guided = false;
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      document.getElementById('bigView').classList.remove('rot');
+      bigRuntime.open = false;
+      document.getElementById('bigView').classList.remove('open');
+      try { if (bigRuntime.lock) { bigRuntime.lock.release(); bigRuntime.lock = null; } } catch (e) {}
+    }
+
     function closeFormModal() {
+      if (bigRuntime.open) closeBigView();
       modalRuntime.open = false;
       document.getElementById('formModalBackdrop').classList.remove('open');
     }
@@ -3148,6 +3355,50 @@
 
         document.getElementById('modalPhaseLabel').textContent = phaseTxt;
         document.getElementById('modalSvgCanvas').innerHTML = buildSvgPose(modalRuntime.arch, mAlpha, true);
+      }
+
+      if (bigRuntime.open && bigRuntime.guided) {
+        guided.playing = bigRuntime.playing;
+        const f = guidedFrame(dt);
+        document.getElementById('bvName').textContent = f.name;
+        document.getElementById('bvSub').textContent = f.sub;
+        document.getElementById('bvRep').textContent = f.rep;
+        const phEl = document.getElementById('bvPhase');
+        phEl.textContent = f.phase;
+        phEl.className = 'bv-phase ' + f.cls;
+        document.getElementById('bvCount').textContent = f.count;
+        document.getElementById('bvSvg').innerHTML = buildSvgPose(f.arch, f.alpha, true, true);
+        if (guided.playing) {
+          if (f.phaseKey !== undefined && f.phaseKey !== guided.lastPhase) {
+            if (bigRuntime.sound) { try { SoundFX.beep([520, 760, 940][f.tone], 0.2, 'triangle', 0.35); } catch (e) {} }
+            if (navigator.vibrate) { try { navigator.vibrate(f.tone === 0 ? 60 : 30); } catch (e) {} }
+            guided.lastPhase = f.phaseKey;
+          } else if (f.beep === 1 && f.beepKey !== guided.lastBeepSec) {
+            if (bigRuntime.sound) { try { SoundFX.beep(f.cls === 'ready' ? 700 : 520, 0.12, 'sine', 0.3); } catch (e) {} }
+            guided.lastBeepSec = f.beepKey;
+          }
+        }
+      } else if (bigRuntime.open) {
+        if (bigRuntime.playing) {
+          bigRuntime.simSec += dt * (bigRuntime.slowMo ? 0.5 : 1.0);
+        }
+        const bMod = bigRuntime.simSec % 5;
+        const bAlpha = bMod < 3 ? (bMod / 3) : (bMod < 4 ? 1 : (1 - (bMod - 4)));
+        const phase = bMod < 3 ? 0 : (bMod < 4 ? 1 : 2);
+        const left = phase === 0 ? 3 - bMod : (phase === 1 ? 4 - bMod : 5 - bMod);
+        const phEl = document.getElementById('bvPhase');
+        phEl.textContent = ['LOWER', 'HOLD', 'LIFT'][phase];
+        phEl.className = 'bv-phase ' + ['', 'hold', 'lift'][phase];
+        document.getElementById('bvCount').textContent = Math.max(1, Math.ceil(left));
+        document.getElementById('bvRep').textContent = 'Rep ' + (Math.floor(bigRuntime.simSec / 5) + 1);
+        document.getElementById('bvSvg').innerHTML = buildSvgPose(bigRuntime.arch, bAlpha, true, true);
+        if (bigRuntime.playing && phase !== bigRuntime.lastPhase) {
+          if (bigRuntime.sound && typeof SoundFX !== 'undefined') {
+            try { SoundFX.beep([520, 760, 940][phase], 0.2, 'triangle', 0.35); } catch (e) {}
+          }
+          if (navigator.vibrate) { try { navigator.vibrate(phase === 0 ? 60 : 30); } catch (e) {} }
+        }
+        bigRuntime.lastPhase = phase;
       }
 
       requestAnimationFrame(animationTick);
@@ -3654,6 +3905,30 @@
       document.getElementById('btnModalPlayPause').addEventListener('click', () => {
         modalRuntime.playing = !modalRuntime.playing;
         document.getElementById('btnModalPlayPause').textContent = modalRuntime.playing ? '⏸ Pause' : '▶ Play';
+      });
+      document.getElementById('btnBigView').addEventListener('click', () => openBigView(false));
+      document.getElementById('bvClose').addEventListener('click', closeBigView);
+      document.getElementById('btnGuidedStart').addEventListener('click', startGuidedWorkout);
+      document.getElementById('bvNext').addEventListener('click', () => {
+        if (bigRuntime.guided && guided.i < guided.steps.length) { guidedMarkDone(guided.steps[guided.i]); guidedGo(guided.i + 1); }
+      });
+      document.getElementById('bvBack').addEventListener('click', () => {
+        if (!bigRuntime.guided) return;
+        if (guided.t > 3 && guided.i < guided.steps.length) guidedGo(guided.i); else guidedGo(guided.i - 1);
+      });
+      document.getElementById('bvRotate').addEventListener('click', () => {
+        document.getElementById('bigView').classList.toggle('rot');
+        updateBigLayout();
+      });
+      document.getElementById('bvPlay').addEventListener('click', () => {
+        bigRuntime.playing = !bigRuntime.playing;
+        document.getElementById('bvPlay').textContent = bigRuntime.playing ? '⏸ Pause' : '▶ Play';
+      });
+      document.getElementById('bvSound').addEventListener('click', () => {
+        bigRuntime.sound = !bigRuntime.sound;
+        const b = document.getElementById('bvSound');
+        b.textContent = bigRuntime.sound ? '🔊 Sound ON' : '🔇 Sound OFF';
+        b.classList.toggle('on', bigRuntime.sound);
       });
       document.getElementById('btnModalSlowMo').addEventListener('click', () => {
         modalRuntime.slowMo = !modalRuntime.slowMo;

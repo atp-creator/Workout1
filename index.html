@@ -1409,7 +1409,18 @@
     .big-view.rot { top:0; left:100vw; right:auto; bottom:auto; width:100vh; height:100vw;
       transform-origin:top left; transform:rotate(90deg); }
     .bv-sub { font-size:clamp(12px,3.4vw,20px); font-weight:700; color:#94a3b8; margin-top:2px; }
-    .bv-phase.rest { color:#60a5fa; } .bv-phase.ready { color:#fbbf24; } .bv-phase.prep { color:#a78bfa; } .bv-phase.done { color:#34d399; }
+    .bv-phase.rest { color:#60a5fa; } .bv-phase.ready { color:#fbbf24; } .bv-phase.prep { color:#a78bfa; } .bv-phase.done { color:#34d399; } .bv-phase.pad { color:#38bdf8; }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+    .preset-btn { min-height: 44px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-subtle); border: 1.5px solid var(--border-med); text-align: left; display: flex; flex-direction: column; gap: 2px; }
+    .preset-btn.active { background: var(--teal-soft); border-color: var(--teal-primary); }
+    .preset-btn strong { font-size: 11.5px; font-weight: 800; color: var(--text-main); }
+    .preset-btn span { font-size: 10px; font-weight: 600; color: var(--text-muted); line-height: 1.25; }
+    .preset-btn.active strong { color: var(--teal-primary); }
+    .ex-done-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--emerald-primary); font-size: 10.5px; font-weight: 800; margin-bottom: 4px; }
+    .routine-card.completed { border-color: var(--emerald-border); }
+    html[data-theme="dark"] .preset-btn { background-color: var(--bg-subtle); border-color: var(--border-med); }
+    html[data-theme="dark"] .preset-btn.active { background-color: #134e4a; border-color: #0f766e; }
+    html[data-theme="dark"] .preset-btn.active strong { color: #5eead4; }
     .bv-sidebadge { text-align:center; font-weight:900; font-size:clamp(20px,6.5vw,44px); line-height:1.1; min-height:1.1em;
       padding:6px 10px; margin-bottom:6px; border-radius:14px; display:none; }
     .bv-sidebadge.R { display:block; background:#0c4a6e; color:#38bdf8; border:3px solid #38bdf8; }
@@ -1672,7 +1683,7 @@
       <h2 class="focus-title" id="focusSplitTitle">Upper Body A — Push, Pull &amp; Abs</h2>
       <p class="focus-desc" id="focusSplitDesc">Build chest, back, and shoulder shape with controlled 3-second lowering.</p>
       <button type="button" id="btnGuidedStart" class="btn-primary" style="width:100%;min-height:54px;font-size:16px;margin:10px 0 4px;background:#f59e0b;border-color:#f59e0b;color:#0f172a;border-radius:14px;">
-        ▶ START WORKOUT (Multi-Angle Guided View)
+        ▶ START GUIDED WORKOUT (Full Session)
       </button>
 
       <!-- Personalized Calorie & Protein Recomposition Bar -->
@@ -1709,6 +1720,30 @@
       </button>
 
       <div class="drawer-body hidden" id="settingsDrawerBody">
+        <!-- Adaptive Session Presets -->
+        <div>
+          <span class="param-label">⚡ Adaptive Session Presets (1-Tap Apply)</span>
+          <span class="param-hint">Tailors sets, rest, tempo &amp; Bodimax pad to today's energy and schedule</span>
+          <div class="preset-grid" id="adaptivePresetGrid">
+            <button type="button" class="preset-btn" data-preset="recomp_std">
+              <strong>⚖️ Standard Recomp</strong>
+              <span>3 sets • 60s rest • 3-1-1 • 30m Power Walk</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="express_35">
+              <strong>⚡ Express 35-Min</strong>
+              <span>2 sets • 45s rest • 2-0-1 • 15m Pad</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="fat_burn">
+              <strong>🔥 Peak Fat-Burn</strong>
+              <span>3 sets • 45s rest • 40m Walk/Jog Intervals</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="joint_recovery">
+              <strong>🛡️ Low-Energy / Joint Safe</strong>
+              <span>2 sets • 90s rest • 3-1-1 • 20m Easy 4.8 km/h</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Body Weight -->
         <div class="param-row">
           <div>
@@ -2505,11 +2540,81 @@
         padMode,
         padDuration,
         padSpeed,
+        activePreset: null,
         exState,
         warmupDone: {},
         cooldownDone: {},
         sundayChecks: {}
       };
+    }
+
+    function applyAdaptivePreset(presetId) {
+      const wk = appState.selectedWeek;
+      const dy = appState.selectedDay;
+      if (dy === 0) return;
+      const dayMeta = DAYS.find(d => d.id === dy);
+      const rec = getDayRecord(wk, dy);
+      const rawList = (WEEKS[wk] && WEEKS[wk].workouts[dy]) || [];
+
+      const setAllSets = (targetSets) => {
+        rawList.forEach(ex => {
+          const st = rec.exState[ex.id];
+          if (!st) return;
+          st.sets = targetSets;
+          if (st.done.length > targetSets) st.done = st.done.slice(0, targetSets);
+          while (st.done.length < targetSets) st.done.push(false);
+        });
+      };
+
+      if (presetId === 'recomp_std') {
+        setAllSets(3);
+        rec.restSec = rec.isFasting ? 75 : 60;
+        rec.tempo = 'slow';
+        if (dayMeta.type === 'cardio') {
+          rec.padMode = 'steady'; rec.padDuration = rec.isFasting ? 45 : 60; rec.padSpeed = rec.isFasting ? 5.0 : 5.6;
+        } else {
+          rec.padMode = rec.isFasting ? 'steady' : 'power'; rec.padDuration = rec.isFasting ? 25 : 30; rec.padSpeed = rec.isFasting ? 5.0 : 5.8;
+        }
+        showToast('Applied: Standard Recomp');
+      } else if (presetId === 'express_35') {
+        setAllSets(2);
+        rec.restSec = 45;
+        rec.tempo = 'normal';
+        if (dayMeta.type === 'cardio') {
+          rec.padMode = 'power'; rec.padDuration = 30; rec.padSpeed = 5.8;
+        } else {
+          rec.padMode = 'power'; rec.padDuration = 15; rec.padSpeed = 5.6;
+        }
+        showToast('Applied: Express 35-Min Session');
+      } else if (presetId === 'fat_burn') {
+        setAllSets(3);
+        rec.restSec = 45;
+        rec.tempo = 'slow';
+        if (dayMeta.type === 'cardio') {
+          rec.padMode = rec.isFasting ? 'power' : 'intervals';
+          rec.padDuration = rec.isFasting ? 50 : 60;
+          rec.padSpeed = rec.isFasting ? 5.4 : 7.5;
+        } else {
+          rec.padMode = rec.isFasting ? 'power' : 'intervals';
+          rec.padDuration = rec.isFasting ? 30 : 40;
+          rec.padSpeed = rec.isFasting ? 5.4 : 7.5;
+        }
+        showToast('Applied: Peak Fat-Burn');
+      } else if (presetId === 'joint_recovery') {
+        setAllSets(2);
+        rec.restSec = 90;
+        rec.tempo = 'slow';
+        rec.padMode = 'steady';
+        rec.padDuration = dayMeta.type === 'cardio' ? 35 : 20;
+        rec.padSpeed = 4.8;
+        showToast('Applied: Low-Energy / Joint-Safe');
+      }
+
+      rec.activePreset = presetId;
+      resetRestTimer();
+      resetPadTimer();
+      persist();
+      renderAll();
     }
 
     function persist() {
@@ -2958,7 +3063,8 @@
         document.getElementById('cooldownStepKicker').textContent = 'Step 4 • Post-Session Cool-Down (3 Min)';
 
         const wDoneCount = WARMUP_STEPS.filter(s => rec.warmupDone[s.id]).length;
-        warmBadge.textContent = `${wDoneCount} / ${WARMUP_STEPS.length} Done`;
+        warmBadge.textContent = wDoneCount === WARMUP_STEPS.length ? '✓ All Done' : `${wDoneCount} / ${WARMUP_STEPS.length} Done`;
+        warmSec.classList.toggle('completed', wDoneCount === WARMUP_STEPS.length);
 
         const activeW = WARMUP_STEPS[warmRuntime.stepIdx] || WARMUP_STEPS[0];
         document.getElementById('warmStepName').textContent = activeW.title;
@@ -2993,7 +3099,8 @@
       }
 
       const cDoneCount = COOLDOWN_STEPS.filter(s => rec.cooldownDone[s.id]).length;
-      document.getElementById('cooldownStatusBadge').textContent = `${cDoneCount} / ${COOLDOWN_STEPS.length} Done`;
+      document.getElementById('cooldownStatusBadge').textContent = cDoneCount === COOLDOWN_STEPS.length ? '✓ All Done' : `${cDoneCount} / ${COOLDOWN_STEPS.length} Done`;
+      coolSec.classList.toggle('completed', cDoneCount === COOLDOWN_STEPS.length);
 
       const activeC = COOLDOWN_STEPS[coolRuntime.stepIdx] || COOLDOWN_STEPS[0];
       document.getElementById('coolStepName').textContent = activeC.title;
@@ -3716,12 +3823,21 @@
 
     function buildGuidedSteps() {
       const wk = appState.selectedWeek, day = appState.selectedDay;
+      if (day === 0) return [];
+      const dayMeta = DAYS.find(d => d.id === day);
       const rec = getDayRecord(wk, day);
       const list = (WEEKS[wk] && WEEKS[wk].workouts[day]) ? WEEKS[wk].workouts[day] : [];
       const steps = [];
+      const isCardioDay = dayMeta && dayMeta.type === 'cardio';
+
       if (appState.includePrepBlocks) {
-        WARMUP_STEPS.forEach((w, k) => steps.push({ kind: 'prep', label: 'WARM-UP', name: w.title, sub: 'Warm-up ' + (k + 1) + '/' + WARMUP_STEPS.length, arch: w.arch, dur: w.sec, sd: sideSpecFor(w.arch, w.title), mark: ['warm', w.id] }));
+        if (isCardioDay) {
+          steps.push({ kind: 'prep', label: 'PAD RAMP-UP', name: 'Bodimax Gentle Ramp-Up (3.5 → 4.0 km/h)', sub: 'Single pad setup • warm ankles & knees before main pace', arch: 'cd_walk', dur: 180, sd: null });
+        } else {
+          WARMUP_STEPS.forEach((w, k) => steps.push({ kind: 'prep', label: 'WARM-UP', name: w.title, sub: 'Warm-up ' + (k + 1) + '/' + WARMUP_STEPS.length, arch: w.arch, dur: w.sec, sd: sideSpecFor(w.arch, w.title), mark: ['warm', w.id] }));
+        }
       }
+
       list.forEach((ex, exIdx) => {
         const st = rec.exState[ex.id];
         if (!st) return;
@@ -3743,8 +3859,29 @@
           }
         }
       });
+
+      if (rec.padMode !== 'off' && rec.padDuration > 0) {
+        if (list.length > 0) {
+          steps.push({ kind: 'rest', name: 'Up next: Bodimax Running Pad', sub: 'Unfold pad once • grab water & towel', arch: 'cd_walk', dur: 20 });
+        }
+        const modeTitle = rec.padMode === 'intervals' ? 'Walk/Jog Intervals' : (rec.padMode === 'power' ? 'Power Walk' : 'Steady Fat-Burn Walk');
+        steps.push({
+          kind: 'pad',
+          label: 'BODIMAX PAD',
+          name: 'Bodimax ' + modeTitle + ' (' + rec.padDuration + ' min)',
+          sub: rec.padMode === 'intervals' ? '3 min @ 5.5 km/h Walk • 1 min @ ' + rec.padSpeed.toFixed(1) + ' km/h Jog' : 'Target pace: ' + rec.padSpeed.toFixed(1) + ' km/h • upright core',
+          arch: 'cd_walk',
+          padMode: rec.padMode,
+          padSpeed: rec.padSpeed,
+          dur: rec.padDuration * 60,
+          mark: ['pad']
+        });
+      }
+
       if (appState.includePrepBlocks) {
-        steps.push({ kind: 'rest', name: 'Up next: Cool-Down', sub: 'Catch your breath', arch: COOLDOWN_STEPS[0].arch, dur: 15 });
+        if (list.length > 0 && (rec.padMode === 'off' || rec.padDuration <= 0)) {
+          steps.push({ kind: 'rest', name: 'Up next: Cool-Down', sub: 'Catch your breath', arch: COOLDOWN_STEPS[0].arch, dur: 15 });
+        }
         COOLDOWN_STEPS.forEach((c, k) => steps.push({ kind: 'prep', label: 'COOL-DOWN', name: c.title, sub: 'Cool-down ' + (k + 1) + '/' + COOLDOWN_STEPS.length, arch: c.arch, dur: c.sec, sd: sideSpecFor(c.arch, c.title), mark: ['cool', c.id] }));
       }
       return steps;
@@ -3756,6 +3893,10 @@
       if (step.mark[0] === 'warm') rec.warmupDone[step.mark[1]] = true;
       else if (step.mark[0] === 'cool') rec.cooldownDone[step.mark[1]] = true;
       else if (step.mark[0] === 'set' && rec.exState[step.mark[1]]) rec.exState[step.mark[1]].done[step.mark[2]] = true;
+      else if (step.mark[0] === 'pad') {
+        padRuntime.elapsedSec = rec.padDuration * 60;
+        pausePadTimer();
+      }
       persist(); renderAll();
     }
 
@@ -3766,6 +3907,7 @@
         if (s.mark[0] === 'warm') return !rec.warmupDone[s.mark[1]];
         if (s.mark[0] === 'cool') return !rec.cooldownDone[s.mark[1]];
         if (s.mark[0] === 'set') return !(rec.exState[s.mark[1]] && rec.exState[s.mark[1]].done[s.mark[2]]);
+        if (s.mark[0] === 'pad') return padRuntime.elapsedSec < (rec.padDuration * 60);
         return false;
       });
       return idx >= 0 ? idx : 0;
@@ -3931,6 +4073,30 @@
                   setSide(pSide, st.sd.text(pSide));
                 } else { setSide(null); }
                 bvSvg.innerHTML = buildMultiAngleSvg(st.arch, a, true, pSide, appState.viewMode);
+              } else if (st.kind === 'pad') {
+                const rem = Math.max(1, Math.ceil(st.dur - guided.t));
+                const sec = Math.floor(guided.t);
+                if (st.padMode === 'intervals') {
+                  const cyc = sec % 240;
+                  const isJog = cyc >= 180;
+                  if (bv.sound && sec !== guided.lastBeepSec && (cyc === 180 || (cyc === 0 && sec > 0))) {
+                    SoundFX.chime();
+                  }
+                  guided.lastBeepSec = sec;
+                  bvPhase.textContent = isJog ? 'JOG ' + st.padSpeed.toFixed(1) : 'WALK 5.5';
+                  bvPhase.className = 'bv-phase ' + (isJog ? 'lift' : 'pad');
+                  setSide(isJog ? 'R' : null, isJog ? 'JOG PHASE (1:00)' : 'WALK PHASE (3:00)');
+                } else {
+                  if (bv.sound && sec !== guided.lastBeepSec && rem <= 3) SoundFX.beep(520, 0.08);
+                  guided.lastBeepSec = sec;
+                  bvPhase.textContent = st.padSpeed.toFixed(1) + ' KM/H';
+                  bvPhase.className = 'bv-phase pad';
+                  setSide(null);
+                }
+                const strideRate = st.padMode === 'intervals' && (sec % 240 >= 180) ? 1.4 : 2.4;
+                const a = 0.5 - 0.5 * Math.cos((guided.t % strideRate) * Math.PI * 2 / strideRate);
+                bvCount.textContent = rem >= 60 ? formatMMSS(rem) : String(rem);
+                bvSvg.innerHTML = buildMultiAngleSvg(st.arch, a, true, null, appState.viewMode);
               } else {
                 const workT = guided.t - 5;
                 if (workT < 0) {
@@ -4074,7 +4240,7 @@
       document.getElementById('focusPhaseTag').textContent = (wk === 4 && appState.week4Deload) ? 'Deload Recovery' : WEEKS[wk].tag;
       document.getElementById('focusSplitTitle').textContent = dayMeta.split;
       document.getElementById('focusSplitDesc').textContent = dayMeta.desc;
-      document.getElementById('btnGuidedStart').classList.toggle('hidden', dayMeta.type !== 'lift');
+      document.getElementById('btnGuidedStart').classList.toggle('hidden', dy === 0);
       document.getElementById('fastingAdviceBanner').classList.toggle('hidden', !rec.isFasting || dy === 0);
 
       const recompTitle = document.getElementById('recompTargetTitle');
@@ -4112,6 +4278,7 @@
       document.querySelectorAll('.rest-opt').forEach(b => b.classList.toggle('active', Number(b.dataset.rest) === rec.restSec));
       document.querySelectorAll('.tempo-opt').forEach(b => b.classList.toggle('active', b.dataset.tempo === rec.tempo));
       document.querySelectorAll('.pad-mode-opt').forEach(b => b.classList.toggle('active', b.dataset.pmode === rec.padMode));
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === rec.activePreset));
       document.getElementById('btnModeIntervals').classList.toggle('hidden', rec.isFasting);
 
       const strengthSec = document.getElementById('strengthSection');
@@ -4162,6 +4329,7 @@
                     <span class="anim-thumb-label">▶ Multi-Angle</span>
                   </button>
                   <div class="ex-info">
+                    ${allDone ? '<span class="ex-done-pill">✓ Completed</span>' : ''}
                     <h3 class="ex-name">${ex.name}</h3>
                     <p class="ex-cue">${ex.cue}</p>
                     <div class="ex-action-row">
@@ -4353,6 +4521,10 @@
         appState.bodyWeight = Math.min(130, appState.bodyWeight + 1);
         persist();
         renderAll();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyAdaptivePreset(btn.dataset.preset));
       });
 
       document.querySelectorAll('.rest-opt').forEach(btn => {

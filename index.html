@@ -28,6 +28,7 @@
         }
         if (maskable) { x.fillStyle = '#0f766e'; x.fillRect(0, 0, size, size); }
         else rr(0, 0, 64, 64, 16, '#0f766e');
+        if (maskable) { /* keep full-bleed bg, draw glyph via scaled helper */ }
         rr(18, 29, 28, 6, 2, '#f8fafc'); rr(11, 21, 8, 22, 3, '#fbbf24'); rr(45, 21, 8, 22, 3, '#fbbf24');
         return c.toDataURL('image/png');
       }
@@ -1209,7 +1210,7 @@
     }
 
     /* ==========================================================================
-       5. MODAL & MULTI-ANGLE STAGE
+       5. MODAL & TOAST
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -1236,7 +1237,7 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 680px;
+      max-width: 640px;
       max-height: 96vh;
       overflow-y: auto;
       background: #ffffff;
@@ -1258,10 +1259,10 @@
     .anim-stage {
       background: #0f172a;
       border-radius: var(--radius-lg);
-      padding: 8px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .anim-stage-top {
@@ -1269,8 +1270,6 @@
       align-items: center;
       justify-content: space-between;
       font-size: 11px;
-      gap: 6px;
-      flex-wrap: wrap;
     }
 
     .phase-pill {
@@ -1281,46 +1280,16 @@
       color: #5eead4;
     }
 
-    /* Multi-Angle Camera Switcher Pills */
-    .angle-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .angle-btn {
-      min-height: 36px;
-      padding: 4px 6px;
-      border-radius: 9px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #cbd5e1;
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .angle-btn.active {
-      background: #0f766e;
-      border-color: #14b8a6;
-      color: #ffffff;
-    }
-
     .anim-canvas-box {
       width: 100%;
       height: auto;
-      aspect-ratio: 360 / 150;
-      max-height: 58vh;
+      aspect-ratio: 180 / 140;
+      max-height: 62vh;
       background: #020617;
       border-radius: var(--radius-md);
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-    }
-
-    .anim-canvas-box.single-angle {
-      aspect-ratio: 180 / 150;
-      max-height: 50vh;
     }
 
     .cue-list {
@@ -1381,8 +1350,7 @@
     .install-help h3 { margin:0 0 8px; font-size:16px; }
     .install-help ol { margin:0 0 12px; padding-left:20px; color:var(--text-muted); font-size:13.5px; }
     .install-help li { margin-bottom:6px; }
-
-    /* Big View (distance watching) */
+      /* Big View (distance watching) */
     .big-view { display:none; position:fixed; inset:0; z-index:90; background:#020617; color:#f8fafc;
       flex-direction:column; padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px)); }
     .big-view.open { display:flex; }
@@ -1395,37 +1363,31 @@
       font-size:clamp(44px,15vw,120px); color:#5eead4; }
     .bv-phase.hold { color:#fbbf24; } .bv-phase.lift { color:#f87171; }
     .bv-count { text-align:center; font-weight:900; font-size:clamp(60px,22vw,170px); line-height:1; color:#fff; }
-    .bv-ctrls { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
-    .bv-ctrls button { min-height:52px; font-size:13px; font-weight:800; border-radius:14px;
-      background:#1e293b; color:#f8fafc; border:1px solid #334155; padding:0 4px; }
+    .bv-ctrls { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; }
+    .bv-ctrls button { min-height:56px; font-size:15px; font-weight:800; border-radius:14px;
+      background:#1e293b; color:#f8fafc; border:1px solid #334155; }
     .bv-ctrls button.on { background:#0f766e; border-color:#0f766e; }
     .big-view.wide.open { display:grid; grid-template-columns:1.6fr 1fr; grid-template-rows:auto 1fr auto; gap:6px 14px; }
     .big-view.wide .bv-top { grid-column:1 / 3; }
     .big-view.wide .bv-stage { grid-column:1; grid-row:2 / 4; }
     .big-view.wide .bv-side { grid-column:2; grid-row:2; display:flex; flex-direction:column; justify-content:center; }
-    .big-view.wide .bv-ctrls { grid-column:2; grid-row:3; grid-template-columns:repeat(3,1fr); }
+    .big-view.wide .bv-ctrls { grid-column:2; grid-row:3; grid-template-columns:1fr 1fr; }
     .big-view.wide .bv-phase { font-size:clamp(36px,13vh,100px); }
     .big-view.wide .bv-count { font-size:clamp(50px,30vh,190px); }
     .big-view.rot { top:0; left:100vw; right:auto; bottom:auto; width:100vh; height:100vw;
       transform-origin:top left; transform:rotate(90deg); }
+    .bv-ctrls { grid-template-columns:1fr 1fr 1fr 1fr; }
+    .bv-ctrls button { padding:0 4px; font-size:13px; }
     .bv-sub { font-size:clamp(12px,3.4vw,20px); font-weight:700; color:#94a3b8; margin-top:2px; }
-    .bv-phase.rest { color:#60a5fa; } .bv-phase.ready { color:#fbbf24; } .bv-phase.prep { color:#a78bfa; } .bv-phase.done { color:#34d399; } .bv-phase.pad { color:#38bdf8; }
-    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
-    .preset-btn { min-height: 44px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-subtle); border: 1.5px solid var(--border-med); text-align: left; display: flex; flex-direction: column; gap: 2px; }
-    .preset-btn.active { background: var(--teal-soft); border-color: var(--teal-primary); }
-    .preset-btn strong { font-size: 11.5px; font-weight: 800; color: var(--text-main); }
-    .preset-btn span { font-size: 10px; font-weight: 600; color: var(--text-muted); line-height: 1.25; }
-    .preset-btn.active strong { color: var(--teal-primary); }
-    .ex-done-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--emerald-primary); font-size: 10.5px; font-weight: 800; margin-bottom: 4px; }
-    .routine-card.completed { border-color: var(--emerald-border); }
-    html[data-theme="dark"] .preset-btn { background-color: var(--bg-subtle); border-color: var(--border-med); }
-    html[data-theme="dark"] .preset-btn.active { background-color: #134e4a; border-color: #0f766e; }
-    html[data-theme="dark"] .preset-btn.active strong { color: #5eead4; }
+    .bv-phase.rest { color:#60a5fa; } .bv-phase.ready { color:#fbbf24; } .bv-phase.prep { color:#a78bfa; } .bv-phase.done { color:#34d399; }
+    .bv-ctrls { grid-template-columns:repeat(3,1fr) !important; }
+    .big-view.wide .bv-ctrls { grid-template-columns:repeat(3,1fr) !important; }
     .bv-sidebadge { text-align:center; font-weight:900; font-size:clamp(20px,6.5vw,44px); line-height:1.1; min-height:1.1em;
       padding:6px 10px; margin-bottom:6px; border-radius:14px; display:none; }
     .bv-sidebadge.R { display:block; background:#0c4a6e; color:#38bdf8; border:3px solid #38bdf8; }
     .bv-sidebadge.L { display:block; background:#831843; color:#f472b6; border:3px solid #f472b6; }
     .big-view.wide .bv-sidebadge { font-size:clamp(16px,6vh,36px); }
+
 
     /* Dark theme */
     html[data-theme="dark"] {
@@ -1599,6 +1561,7 @@
         </div>
       </div>
 
+
       <!-- Install App banner -->
       <div class="install-banner" id="installBanner">
         <div class="ib-text">📲 Install ATP Workout
@@ -1683,7 +1646,7 @@
       <h2 class="focus-title" id="focusSplitTitle">Upper Body A — Push, Pull &amp; Abs</h2>
       <p class="focus-desc" id="focusSplitDesc">Build chest, back, and shoulder shape with controlled 3-second lowering.</p>
       <button type="button" id="btnGuidedStart" class="btn-primary" style="width:100%;min-height:54px;font-size:16px;margin:10px 0 4px;background:#f59e0b;border-color:#f59e0b;color:#0f172a;border-radius:14px;">
-        ▶ START GUIDED WORKOUT (Full Session)
+        ▶ START WORKOUT (Big Guided View)
       </button>
 
       <!-- Personalized Calorie & Protein Recomposition Bar -->
@@ -1720,30 +1683,6 @@
       </button>
 
       <div class="drawer-body hidden" id="settingsDrawerBody">
-        <!-- Adaptive Session Presets -->
-        <div>
-          <span class="param-label">⚡ Adaptive Session Presets (1-Tap Apply)</span>
-          <span class="param-hint">Tailors sets, rest, tempo &amp; Bodimax pad to today's energy and schedule</span>
-          <div class="preset-grid" id="adaptivePresetGrid">
-            <button type="button" class="preset-btn" data-preset="recomp_std">
-              <strong>⚖️ Standard Recomp</strong>
-              <span>3 sets • 60s rest • 3-1-1 • 30m Power Walk</span>
-            </button>
-            <button type="button" class="preset-btn" data-preset="express_35">
-              <strong>⚡ Express 35-Min</strong>
-              <span>2 sets • 45s rest • 2-0-1 • 15m Pad</span>
-            </button>
-            <button type="button" class="preset-btn" data-preset="fat_burn">
-              <strong>🔥 Peak Fat-Burn</strong>
-              <span>3 sets • 45s rest • 40m Walk/Jog Intervals</span>
-            </button>
-            <button type="button" class="preset-btn" data-preset="joint_recovery">
-              <strong>🛡️ Low-Energy / Joint Safe</strong>
-              <span>2 sets • 90s rest • 3-1-1 • 20m Easy 4.8 km/h</span>
-            </button>
-          </div>
-        </div>
-
         <!-- Body Weight -->
         <div class="param-row">
           <div>
@@ -1972,7 +1911,7 @@
   </footer>
 
   <!-- ========================================================================
-       INTERACTIVE MULTI-ANGLE EXERCISE FORM & SLOW-MO MODAL
+       INTERACTIVE EXERCISE FORM & SLOW-MO MODAL
        ======================================================================== -->
   <div class="modal-backdrop" id="formModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-sheet">
@@ -1992,18 +1931,9 @@
           <span class="phase-pill" id="modalPhaseLabel">Lower (3s)</span>
           <span style="color: #94a3b8; font-weight: 700;">Lower 3s → Hold 1s → Lift 1s</span>
         </div>
-
-        <!-- Multi-Angle Camera Switcher -->
-        <div class="angle-bar" role="group" aria-label="Select Camera Angle">
-          <button type="button" class="angle-btn active" data-viewmode="split">📐 Split (2 Angles)</button>
-          <button type="button" class="angle-btn" data-viewmode="side">👤 Side Profile</button>
-          <button type="button" class="angle-btn" data-viewmode="front">🧍 Front / Top</button>
+        <div class="anim-canvas-box">
+          <svg id="modalSvgCanvas" viewBox="0 0 180 140" style="width:100%;height:100%;display:block;"></svg>
         </div>
-
-        <div class="anim-canvas-box" id="modalCanvasBox">
-          <svg id="modalSvgCanvas" viewBox="0 0 360 150" style="width:100%;height:100%;display:block;"></svg>
-        </div>
-
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
           <button type="button" id="btnModalPlayPause" class="btn-primary">⏸ Pause</button>
           <button type="button" id="btnModalSlowMo" class="btn-secondary" style="background: #1e293b; color: #f8fafc; border-color: #334155;">
@@ -2011,7 +1941,7 @@
           </button>
         </div>
         <button type="button" id="btnBigView" class="btn-primary" style="background:#f59e0b;border-color:#f59e0b;color:#0f172a;min-height:48px;font-size:14px;">
-          🔭 Big View (Multi-Angle Distance Mode)
+          🔭 Big View (watch from a distance)
         </button>
       </div>
 
@@ -2024,15 +1954,13 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       BIG VIEW (DISTANCE WATCHING WITH MULTI-ANGLE SUPPORT)
-       ======================================================================== -->
+
   <div class="big-view" id="bigView" role="dialog" aria-modal="true">
     <div class="bv-top">
       <div><div class="bv-name" id="bvName">Exercise</div><div class="bv-sub" id="bvSub"></div></div>
       <div class="bv-rep" id="bvRep">Rep 1</div>
     </div>
-    <div class="bv-stage"><svg id="bvSvg" viewBox="0 0 360 150"></svg></div>
+    <div class="bv-stage"><svg id="bvSvg" viewBox="0 0 180 140"></svg></div>
     <div class="bv-side">
       <div class="bv-sidebadge" id="bvSideBadge"></div>
       <div class="bv-phase" id="bvPhase">LOWER</div>
@@ -2042,29 +1970,27 @@
       <button type="button" id="bvBack">⏮ Back</button>
       <button type="button" id="bvPlay">⏸ Pause</button>
       <button type="button" id="bvNext">⏭ Next</button>
-      <button type="button" id="bvAngle" class="on">📐 Split</button>
-      <button type="button" id="bvSound" class="on">🔊 Sound</button>
+      <button type="button" id="bvSound" class="on">🔊 Sound ON</button>
       <button type="button" id="bvRotate">↻ Rotate</button>
-      <button type="button" id="bvClose" style="grid-column: span 3;">✕ Close Big View</button>
+      <button type="button" id="bvClose">✕ Close</button>
     </div>
   </div>
 
   <!-- Toast Feedback -->
   <div class="toast" id="toastBanner">Updated!</div>
 
-  <div class="install-help" id="installHelp">
+    <div class="install-help" id="installHelp">
     <div class="sheet">
       <h3>Install ATP Workout</h3>
       <div id="installSteps"></div>
       <button type="button" class="btn-primary" id="btnInstallHelpClose" style="width:100%;min-height:44px;">Got it</button>
     </div>
   </div>
-
   <script>
     /* ==========================================================================
        1. SAFE LOCAL STORAGE & WEB AUDIO SYNTHESIZER (ZERO EXTERNAL URLS)
        ========================================================================== */
-    const STORAGE_KEY = 'atp_bodimax_dumbbell_companion_v6';
+    const STORAGE_KEY = 'atp_bodimax_dumbbell_companion_v5';
 
     const SoundFX = {
       ctx: null,
@@ -2077,7 +2003,9 @@
           if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume();
           }
-        } catch (err) {}
+        } catch (err) {
+          // Audio blocked or unsupported
+        }
       },
       beep(freq = 520, duration = 0.1, type = 'sine', gainVal = 0.12) {
         try {
@@ -2093,7 +2021,9 @@
           gain.connect(this.ctx.destination);
           osc.start();
           osc.stop(this.ctx.currentTime + duration);
-        } catch (err) {}
+        } catch (err) {
+          // Ignore audio errors gracefully
+        }
       },
       chime() {
         this.beep(587.33, 0.12, 'triangle', 0.14);
@@ -2113,7 +2043,9 @@
     function safeSaveStorage(data) {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (err) {}
+      } catch (err) {
+        // Ignore storage quota / sandbox restrictions cleanly
+      }
     }
 
     /* ==========================================================================
@@ -2275,26 +2207,26 @@
     const FORM_GUIDES = {
       floor_press: [
         'Setup: Lie flat on your mat with knees bent, feet planted, and shoulder blades tucked down.',
-        'Execution: Lower dumbbells at a 45° angle (see Top-Down view) for 3 seconds until triceps touch the mat, then press up.',
+        'Execution: Lower dumbbells at a 45° angle for 3 seconds until triceps touch the mat, press up, then finish with push-ups.',
         'Breathing: Inhale during the 3s descent, exhale forcefully as you press overhead.'
       ],
       one_arm_row: [
-        'Setup: Brace one hand on a sturdy chair/bench with a flat back (Side view) and staggered stance.',
-        'Execution: Pull the dumbbell toward your hip pocket without twisting your shoulders (Front view), hold 1s, lower 3s.',
-        'Breathing: Exhale as you pull the elbow back; keep torso level.'
+        'Setup: Brace one hand on a sturdy chair/bench with a flat back and staggered stance.',
+        'Execution: Pull the dumbbell toward your hip pocket (not your chest), hold 1s at top, and lower for 3s.',
+        'Breathing: Exhale as you pull the elbow back; keep shoulders square without twisting.'
       ],
       overhead_press: [
         'Setup: Sit or stand tall with glutes/abs squeezed and dumbbells racked at shoulder height.',
-        'Execution: Press weights straight overhead (Front view shows slight V-arc to lockout), pause 1s, lower for 3s.',
-        'Breathing: Keep ribs tucked down (Side view) so your lower back never arches.'
+        'Execution: Press weights straight overhead until biceps frame your ears, pause 1s, lower for 3s.',
+        'Breathing: Keep ribs tucked down so your lower back never arches.'
       ],
       lateral_raise: [
         'Setup: Stand tall with a slight forward lean and 6 kg dumbbells resting in front of thighs.',
-        'Execution: Lead with elbows (soft 15° bend) out to shoulder height in a T-shape (Front view), hold 1s, lower 3s.',
+        'Execution: Lead with elbows (soft 15° bend) out to shoulder height, hold 1s, lower for 3s.',
         'Breathing: Keep shoulders relaxed away from your ears; stop at shoulder height.'
       ],
       bicep_curl: [
-        'Setup: Stand upright with elbows pinned firmly to your ribs (Side view) and palms facing forward.',
+        'Setup: Stand upright with elbows pinned firmly to your ribs and palms facing forward.',
         'Execution: Curl weights up to shoulder height without elbows drifting forward, then lower for 3s.',
         'Breathing: Exhale on the curl; keep torso completely still.'
       ],
@@ -2305,52 +2237,52 @@
       ],
       russian_twist: [
         'Setup: Sit on mat with knees bent, heels lightly touching floor, torso leaned back 45°, holding 8–10 kg bell.',
-        'Execution: Brace abs tightly and rotate your ribcage side-to-side under control (Front view tracks torso rotation).',
+        'Execution: Brace abs tightly and rotate your ribcage (not just arms) side-to-side under control.',
         'Breathing: Exhale on each rotation; keep spine long without rounding.'
       ],
       hollow_hold: [
         'Setup: Lie flat on your back, press your lower back firmly into the floor, and extend legs and arms.',
-        'Execution: Lift heels and shoulder blades 10–15 cm off the mat to form a shallow banana shape (Side view).',
+        'Execution: Lift heels and shoulder blades 10–15 cm off the mat to form a shallow banana shape.',
         'Breathing: Take short, controlled breaths while keeping zero gap under your lower back.'
       ],
       squat: [
-        'Setup: Stand shoulder-width apart (Front view) holding 10 kg dumbbell(s) at chest or shoulders.',
-        'Execution: Lower for 3s to parallel with knees tracking over toes, rise halfway, drop down, stand (1.5 reps).',
+        'Setup: Stand shoulder-width apart holding 10 kg dumbbell(s) at chest or shoulders.',
+        'Execution: Lower for 3s to parallel, rise halfway up, drop back down to parallel, then stand fully (1.5 reps).',
         'Breathing: Inhale before descending, keep chest proud and heels planted.'
       ],
       lunge: [
-        'Setup: Stand tall holding dumbbells at your sides with hip-width stance (Front view prevents tightrope wobble).',
-        'Execution: Step backward until both knees form 90° angles (Side view), then drive through front heel to stand.',
+        'Setup: Stand tall holding dumbbells at your sides with core braced.',
+        'Execution: Step backward until both knees form 90° angles, then drive through front heel to stand.',
         'Breathing: Keep front shin vertical and avoid slamming back knee onto the floor.'
       ],
       calf_raise: [
         'Setup: Stand tall holding 10 kg dumbbells at your sides over the balls of your feet.',
-        'Execution: Rise onto tiptoes as high as possible without ankles rolling outward (Front view), pause 1.5s, lower 3s.',
+        'Execution: Rise onto tiptoes as high as possible, pause 1.5s at peak squeeze, lower for 3s.',
         'Breathing: Avoid bouncing at the bottom for maximum calf growth.'
       ],
       plank: [
-        'Setup: Place forearms on mat directly under shoulders (Front & Side views) and extend legs straight behind you.',
-        'Execution: Draw belly button inward toward spine, squeeze glutes, and keep hips level without sagging.',
+        'Setup: Place forearms on mat directly under shoulders and extend legs straight behind you.',
+        'Execution: Draw belly button inward toward spine, squeeze glutes, and hold body in a straight line.',
         'Breathing: Take slow, controlled nasal breaths while keeping abs braced.'
       ],
       bent_row: [
-        'Setup: Hinge hips back at 45° with soft knees, flat spine (Side view), and bells hanging under shoulders.',
-        'Execution: Drive both elbows up and back close to ribs (Front view), squeezing shoulder blades for 1s.',
+        'Setup: Hinge hips back at 45° with soft knees, flat spine, and bells hanging under shoulders.',
+        'Execution: Drive both elbows up and back, squeezing shoulder blades together for 1s.',
         'Breathing: Exhale on the pull; keep neck aligned with your spine.'
       ],
       floor_fly: [
         'Setup: Lie on mat holding 6–8 kg dumbbells above chest with palms facing each other.',
-        'Execution: Open arms wide in a controlled arc (Top-Down view) until upper arms touch floor, pause 1s, hug up.',
+        'Execution: Open arms wide in a controlled arc until upper arms touch floor, pause 1s, hug back up.',
         'Breathing: Maintain a soft elbow bend throughout to protect shoulder joints.'
       ],
       reverse_fly: [
         'Setup: Hinge forward at hips until torso is nearly parallel to floor with 6 kg bells.',
-        'Execution: Sweep arms outward into a wide T-shape (Front view), hold 1s, lower slowly.',
+        'Execution: Sweep arms outward until upper arms align with back, hold 1s, lower slowly.',
         'Breathing: Squeeze the back of your shoulders rather than using torso momentum.'
       ],
       french_press: [
         'Setup: Stand or sit tall holding one dumbbell overhead with both hands cupping the top plate.',
-        'Execution: Keep elbows pointed forward and tucked inward (Front view) while lowering behind head for 3s.',
+        'Execution: Keep elbows pointed forward and lower the bell behind your head for 3s, then extend.',
         'Breathing: Keep ribs down and avoid flaring elbows out wide.'
       ],
       hammer_curl: [
@@ -2359,18 +2291,18 @@
         'Breathing: Keep wrists neutral and elbows locked by your ribs.'
       ],
       rdl: [
-        'Setup: Stand hip-width apart (Front view) holding 10 kg dumbbells in front of thighs.',
-        'Execution: Push hips straight backward for 3s (Side view) while sliding bells down shins until hamstrings stretch.',
+        'Setup: Stand hip-width apart (or staggered stance) holding 10 kg dumbbells in front of thighs.',
+        'Execution: Push hips straight backward for 3s while sliding bells down shins until hamstrings stretch.',
         'Breathing: Keep spine completely flat; stop hinging once hips stop moving back.'
       ],
       split_squat: [
         'Setup: Place top of back foot on a couch/chair behind you while holding dumbbells.',
-        'Execution: Lower back knee straight down for 3s (Side view) with front knee aligned over toes (Front view).',
+        'Execution: Lower back knee straight down for 3s until front thigh is parallel, drive through front heel.',
         'Breathing: Lean torso slightly forward (~15°) to target glutes and quads.'
       ],
       glute_bridge: [
-        'Setup: Lie on mat with knees bent, feet hip-width flat near glutes, and a 10 kg bell across hips.',
-        'Execution: Drive through heels to lift hips into a straight line (Side view); squeeze glutes 2s at top.',
+        'Setup: Lie on mat with knees bent, feet flat near glutes, and a 10 kg bell across hips.',
+        'Execution: Drive through heels to lift hips into a straight line; squeeze glutes 2s at top.',
         'Breathing: Exhale as hips rise; avoid overarching lower back.'
       ],
       dead_bug: [
@@ -2380,27 +2312,27 @@
       ],
       wu_march: [
         'Setup: Stand tall on your floor mat beside your dumbbells with core lightly braced.',
-        'Execution: Alternate driving each knee up to hip height (Front & Side views) while pumping opposite arm.',
+        'Execution: Alternate driving each knee up to hip height while pumping opposite arm and rotating ankle gently.',
         'Breathing: Maintain an easy rhythmic breath for 45 seconds to warm ankles, knees, and hip flexors.'
       ],
       wu_circles: [
         'Setup: Stand shoulder-width apart with chest proud and arms extended straight out to your sides.',
-        'Execution: Draw controlled forward circles for 15s, backward circles for 15s, then wide chest openers (Front view).',
+        'Execution: Draw controlled forward circles for 15s, backward circles for 15s, then wide horizontal chest openers for 15s.',
         'Breathing: Keep shoulders relaxed down away from ears to lubricate rotator cuffs before pressing.'
       ],
       wu_catcow: [
         'Setup: Start on hands and knees on your mat (wrists under shoulders, knees under hips), then stand for twists.',
-        'Execution: Alternate arching and rounding your spine (Side view), then stand and rotate your upper torso.',
+        'Execution: Alternate arching and rounding your spine (Cat-Cow), then stand and rotate your upper torso side-to-side.',
         'Breathing: Inhale as you drop belly and lift chest; exhale as you round spine and twist.'
       ],
       wu_squat_hinge: [
-        'Setup: Stand with feet shoulder-width apart (Front view) and hands lightly extended forward.',
+        'Setup: Stand with feet shoulder-width apart and hands lightly behind ears or extended forward.',
         'Execution: Perform 10 smooth bodyweight squats followed by 10 flat-back hip hinges pushing hips backward.',
         'Breathing: Inhale on the descent/hinge; exhale as you squeeze glutes to stand tall.'
       ],
       wu_pushup: [
-        'Setup: Assume a high plank position on your floor mat with hands slightly wider than shoulders (Top-Down view).',
-        'Execution: Lower chest smoothly toward the mat with elbows at 45°, press up, and spread shoulder blades.',
+        'Setup: Assume a high plank position on your floor mat with hands slightly wider than shoulders.',
+        'Execution: Lower chest smoothly toward the mat, press up, and push shoulder blades apart at the top.',
         'Breathing: Inhale on the way down, exhale firmly as you press up to prime chest, triceps, and elbows.'
       ],
       cd_walk: [
@@ -2410,12 +2342,12 @@
       ],
       cd_chest: [
         'Setup: Stand beside a doorway or wall and place your forearm/palm against it at shoulder height.',
-        'Execution: Gently lean and turn your torso away (Top-Down & Side views) until you feel a chest stretch.',
+        'Execution: Gently lean and turn your torso away until you feel a comfortable stretch across your chest and front shoulder.',
         'Breathing: Hold 15 seconds per side with slow, relaxed exhales—never force into sharp pain.'
       ],
       cd_hamstring: [
-        'Setup: Step one heel slightly forward with a soft knee (hamstring), then step into a gentle split stance.',
-        'Execution: Hinge hips slightly back (Side view) to stretch the back of your thigh, keeping hips square (Front view).',
+        'Setup: Step one heel slightly forward with a soft knee (hamstring), then step into a gentle split stance (hip flexor).',
+        'Execution: Hinge hips slightly back to stretch the back of your thigh, then tuck pelvis forward to open your front hip.',
         'Breathing: Hold 15 seconds per stretch while breathing deeply to release lower-back tension.'
       ]
     };
@@ -2444,7 +2376,7 @@
     /* ==========================================================================
        3. APPLICATION STATE (PRE-SET TO 78 KG / AGE 39 / 167 CM)
        ========================================================================== */
-    const todayNative = new Date().getDay();
+    const todayNative = new Date().getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
 
     let appState = {
       selectedWeek: 1,
@@ -2454,7 +2386,6 @@
       bodyWeight: 78,
       includePrepBlocks: true,
       settingsOpen: false,
-      viewMode: 'split', // 'split' | 'side' | 'front'
       dayRecords: {}
     };
 
@@ -2465,14 +2396,11 @@
     if (typeof appState.includePrepBlocks !== 'boolean') {
       appState.includePrepBlocks = true;
     }
-    if (!['split', 'side', 'front'].includes(appState.viewMode)) {
-      appState.viewMode = 'split';
-    }
 
     function getDefaultFastingForDay(dayIdx) {
-      if (dayIdx === 0) return false;
+      if (dayIdx === 0) return false; // Sunday always full rest
       if (appState.ramadanMode) return true;
-      return (dayIdx === 1 || dayIdx === 4);
+      return (dayIdx === 1 || dayIdx === 4); // Mon & Thu fasting default
     }
 
     function getDayRecord(weekNum, dayIdx) {
@@ -2506,6 +2434,7 @@
         };
       });
 
+      // Joint-Friendly Bodimax Running Pad settings (Age 39-40 optimized, flat deck)
       let padMode = 'steady';
       let padDuration = 30;
       let padSpeed = 5.5;
@@ -2518,6 +2447,7 @@
         padDuration = isFasting ? 45 : 60;
         padSpeed = isFasting ? 5.0 : 5.6;
       } else {
+        // Lifting days: joint-friendly brisk power walks
         if (isFasting) {
           padMode = 'steady';
           padDuration = 25;
@@ -2540,81 +2470,11 @@
         padMode,
         padDuration,
         padSpeed,
-        activePreset: null,
         exState,
         warmupDone: {},
         cooldownDone: {},
         sundayChecks: {}
       };
-    }
-
-    function applyAdaptivePreset(presetId) {
-      const wk = appState.selectedWeek;
-      const dy = appState.selectedDay;
-      if (dy === 0) return;
-      const dayMeta = DAYS.find(d => d.id === dy);
-      const rec = getDayRecord(wk, dy);
-      const rawList = (WEEKS[wk] && WEEKS[wk].workouts[dy]) || [];
-
-      const setAllSets = (targetSets) => {
-        rawList.forEach(ex => {
-          const st = rec.exState[ex.id];
-          if (!st) return;
-          st.sets = targetSets;
-          if (st.done.length > targetSets) st.done = st.done.slice(0, targetSets);
-          while (st.done.length < targetSets) st.done.push(false);
-        });
-      };
-
-      if (presetId === 'recomp_std') {
-        setAllSets(3);
-        rec.restSec = rec.isFasting ? 75 : 60;
-        rec.tempo = 'slow';
-        if (dayMeta.type === 'cardio') {
-          rec.padMode = 'steady'; rec.padDuration = rec.isFasting ? 45 : 60; rec.padSpeed = rec.isFasting ? 5.0 : 5.6;
-        } else {
-          rec.padMode = rec.isFasting ? 'steady' : 'power'; rec.padDuration = rec.isFasting ? 25 : 30; rec.padSpeed = rec.isFasting ? 5.0 : 5.8;
-        }
-        showToast('Applied: Standard Recomp');
-      } else if (presetId === 'express_35') {
-        setAllSets(2);
-        rec.restSec = 45;
-        rec.tempo = 'normal';
-        if (dayMeta.type === 'cardio') {
-          rec.padMode = 'power'; rec.padDuration = 30; rec.padSpeed = 5.8;
-        } else {
-          rec.padMode = 'power'; rec.padDuration = 15; rec.padSpeed = 5.6;
-        }
-        showToast('Applied: Express 35-Min Session');
-      } else if (presetId === 'fat_burn') {
-        setAllSets(3);
-        rec.restSec = 45;
-        rec.tempo = 'slow';
-        if (dayMeta.type === 'cardio') {
-          rec.padMode = rec.isFasting ? 'power' : 'intervals';
-          rec.padDuration = rec.isFasting ? 50 : 60;
-          rec.padSpeed = rec.isFasting ? 5.4 : 7.5;
-        } else {
-          rec.padMode = rec.isFasting ? 'power' : 'intervals';
-          rec.padDuration = rec.isFasting ? 30 : 40;
-          rec.padSpeed = rec.isFasting ? 5.4 : 7.5;
-        }
-        showToast('Applied: Peak Fat-Burn');
-      } else if (presetId === 'joint_recovery') {
-        setAllSets(2);
-        rec.restSec = 90;
-        rec.tempo = 'slow';
-        rec.padMode = 'steady';
-        rec.padDuration = dayMeta.type === 'cardio' ? 35 : 20;
-        rec.padSpeed = 4.8;
-        showToast('Applied: Low-Energy / Joint-Safe');
-      }
-
-      rec.activePreset = presetId;
-      resetRestTimer();
-      resetPadTimer();
-      persist();
-      renderAll();
     }
 
     function persist() {
@@ -2624,12 +2484,42 @@
     /* ==========================================================================
        4. RUNTIME TIMERS (REST, 3-1-1 TEMPO, BODIMAX PAD, WARM-UP & COOL-DOWN)
        ========================================================================== */
-    let restRuntime = { secondsLeft: 60, intervalId: null, status: 'ready' };
-    let tempoRuntime = { active: false, tick: 0, intervalId: null };
-    let padRuntime = { elapsedSec: 0, intervalId: null, running: false, startedAt: null, startElapsedSec: 0 };
-    let warmRuntime = { stepIdx: 0, secondsLeft: WARMUP_STEPS[0].sec, intervalId: null, running: false };
-    let coolRuntime = { stepIdx: 0, secondsLeft: COOLDOWN_STEPS[0].sec, intervalId: null, running: false };
+    let restRuntime = {
+      secondsLeft: 60,
+      intervalId: null,
+      status: 'ready' // ready | running | paused | done
+    };
 
+    let tempoRuntime = {
+      active: false,
+      tick: 0,
+      intervalId: null
+    };
+
+    let padRuntime = {
+      elapsedSec: 0,
+      intervalId: null,
+      running: false,
+      startedAt: null,
+      startElapsedSec: 0
+    };
+
+    let warmRuntime = {
+      stepIdx: 0,
+      secondsLeft: WARMUP_STEPS[0].sec,
+      intervalId: null,
+      running: false
+    };
+
+    let coolRuntime = {
+      stepIdx: 0,
+      secondsLeft: COOLDOWN_STEPS[0].sec,
+      intervalId: null,
+      running: false
+    };
+
+    // Keep the display awake during active workout timers. Browsers may release
+    // a Wake Lock when the page is hidden; reacquire it when the app returns.
     let appWakeLock = null;
     let appKeepAwake = false;
     async function requestAppWakeLock() {
@@ -2638,10 +2528,10 @@
           appWakeLock = await navigator.wakeLock.request('screen');
           appWakeLock.addEventListener('release', () => { appWakeLock = null; });
         }
-      } catch (e) {}
+      } catch (e) { /* Unsupported or blocked by the browser/device. */ }
     }
     function releaseAppWakeLockIfIdle() {
-      if (appKeepAwake) return;
+      if (appKeepAwake) return; // Once the user starts using the app, keep the screen on.
       const active = restRuntime.status === 'running' || tempoRuntime.active || padRuntime.running ||
         warmRuntime.running || coolRuntime.running || (typeof guided !== 'undefined' && guided.playing);
       if (!active && appWakeLock) { appWakeLock.release().catch(() => {}); appWakeLock = null; }
@@ -2674,10 +2564,13 @@
       el._timer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
+    // --- Rest Timer Functions ---
     function startRestTimer(seconds) {
       requestAppWakeLock();
       clearInterval(restRuntime.intervalId);
-      if (typeof seconds === 'number') restRuntime.secondsLeft = seconds;
+      if (typeof seconds === 'number') {
+        restRuntime.secondsLeft = seconds;
+      }
       if (restRuntime.secondsLeft <= 0) {
         const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
         restRuntime.secondsLeft = rec.restSec;
@@ -2687,7 +2580,9 @@
 
       restRuntime.intervalId = setInterval(() => {
         restRuntime.secondsLeft -= 1;
-        if (restRuntime.secondsLeft <= 3 && restRuntime.secondsLeft > 0) SoundFX.beep(520, 0.08, 'sine', 0.1);
+        if (restRuntime.secondsLeft <= 3 && restRuntime.secondsLeft > 0) {
+          SoundFX.beep(520, 0.08, 'sine', 0.1);
+        }
         if (restRuntime.secondsLeft <= 0) {
           clearInterval(restRuntime.intervalId);
           restRuntime.intervalId = null;
@@ -2703,7 +2598,9 @@
     function pauseRestTimer() {
       clearInterval(restRuntime.intervalId);
       restRuntime.intervalId = null;
-      if (restRuntime.status === 'running') restRuntime.status = 'paused';
+      if (restRuntime.status === 'running') {
+        restRuntime.status = 'paused';
+      }
       releaseAppWakeLockIfIdle();
       updateRestUI();
     }
@@ -2753,6 +2650,7 @@
       }
     }
 
+    // --- 3-1-1 Tempo Pacer ---
     function toggleTempoPacer() {
       const btn = document.getElementById('btnTempoPacer');
       if (tempoRuntime.active) {
@@ -2781,6 +2679,7 @@
       }, 1000);
     }
 
+    // --- Bodimax Running Pad Timer ---
     function startPadTimer() {
       requestAppWakeLock();
       const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
@@ -2790,7 +2689,9 @@
       }
       if (padRuntime.running) return;
       const totalSec = rec.padDuration * 60;
-      if (padRuntime.elapsedSec >= totalSec) padRuntime.elapsedSec = 0;
+      if (padRuntime.elapsedSec >= totalSec) {
+        padRuntime.elapsedSec = 0;
+      }
       padRuntime.running = true;
       padRuntime.startElapsedSec = padRuntime.elapsedSec;
       padRuntime.startedAt = Date.now();
@@ -2802,6 +2703,7 @@
         const r = getDayRecord(appState.selectedWeek, appState.selectedDay);
         const maxSec = r.padDuration * 60;
 
+        // Interval beep at 3:00 Walk / 1:00 Jog transition
         if (r.padMode === 'intervals') {
           const cyclePos = padRuntime.elapsedSec % 240;
           if (cyclePos === 180) {
@@ -2889,6 +2791,7 @@
       btnStart.textContent = padRuntime.running ? '▶ Running...' : '▶ Start Pad Timer';
     }
 
+    // --- 4-Min Dynamic Warm-Up Timer ---
     function startWarmTimer() {
       requestAppWakeLock();
       if (warmRuntime.running) return;
@@ -2898,7 +2801,9 @@
 
       warmRuntime.intervalId = setInterval(() => {
         warmRuntime.secondsLeft -= 1;
-        if (warmRuntime.secondsLeft <= 3 && warmRuntime.secondsLeft > 0) SoundFX.beep(520, 0.08, 'sine', 0.1);
+        if (warmRuntime.secondsLeft <= 3 && warmRuntime.secondsLeft > 0) {
+          SoundFX.beep(520, 0.08, 'sine', 0.1);
+        }
         if (warmRuntime.secondsLeft <= 0) {
           const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
           const curStep = WARMUP_STEPS[warmRuntime.stepIdx];
@@ -2958,6 +2863,7 @@
       updateWarmCoolUI();
     }
 
+    // --- 3-Min Post-Session Cool-Down Timer ---
     function startCoolTimer() {
       requestAppWakeLock();
       if (coolRuntime.running) return;
@@ -2967,7 +2873,9 @@
 
       coolRuntime.intervalId = setInterval(() => {
         coolRuntime.secondsLeft -= 1;
-        if (coolRuntime.secondsLeft <= 3 && coolRuntime.secondsLeft > 0) SoundFX.beep(520, 0.08, 'sine', 0.1);
+        if (coolRuntime.secondsLeft <= 3 && coolRuntime.secondsLeft > 0) {
+          SoundFX.beep(520, 0.08, 'sine', 0.1);
+        }
         if (coolRuntime.secondsLeft <= 0) {
           const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
           const curStep = COOLDOWN_STEPS[coolRuntime.stepIdx];
@@ -3063,8 +2971,7 @@
         document.getElementById('cooldownStepKicker').textContent = 'Step 4 • Post-Session Cool-Down (3 Min)';
 
         const wDoneCount = WARMUP_STEPS.filter(s => rec.warmupDone[s.id]).length;
-        warmBadge.textContent = wDoneCount === WARMUP_STEPS.length ? '✓ All Done' : `${wDoneCount} / ${WARMUP_STEPS.length} Done`;
-        warmSec.classList.toggle('completed', wDoneCount === WARMUP_STEPS.length);
+        warmBadge.textContent = `${wDoneCount} / ${WARMUP_STEPS.length} Done`;
 
         const activeW = WARMUP_STEPS[warmRuntime.stepIdx] || WARMUP_STEPS[0];
         document.getElementById('warmStepName').textContent = activeW.title;
@@ -3098,9 +3005,9 @@
         }).join('');
       }
 
+      // Cool-down UI
       const cDoneCount = COOLDOWN_STEPS.filter(s => rec.cooldownDone[s.id]).length;
-      document.getElementById('cooldownStatusBadge').textContent = cDoneCount === COOLDOWN_STEPS.length ? '✓ All Done' : `${cDoneCount} / ${COOLDOWN_STEPS.length} Done`;
-      coolSec.classList.toggle('completed', cDoneCount === COOLDOWN_STEPS.length);
+      document.getElementById('cooldownStatusBadge').textContent = `${cDoneCount} / ${COOLDOWN_STEPS.length} Done`;
 
       const activeC = COOLDOWN_STEPS[coolRuntime.stepIdx] || COOLDOWN_STEPS[0];
       document.getElementById('coolStepName').textContent = activeC.title;
@@ -3157,18 +3064,20 @@
       const totalRestSec = totalSets > 0 ? (totalSets * rec.restSec) : 0;
       const liftMin = totalSets > 0 ? Math.round((totalWorkSec + totalRestSec) / 60) : 0;
 
+      // MET-based calorie calculation
       const bw = appState.bodyWeight;
       const liftMET = rec.tempo === 'slow' ? 4.8 : 4.2;
       const liftKcal = Math.round((liftMET * 3.5 * bw / 200) * liftMin);
 
+      // Warm-Up & Cool-Down contribution (when enabled on active days)
       let prepMin = 0;
       let prepKcal = 0;
       if (appState.includePrepBlocks && dayMeta && dayMeta.id !== 0) {
         if (dayMeta.type === 'lift') {
-          prepMin = 7;
+          prepMin = 7; // 4-min dynamic warm-up + 3-min cool-down
           prepKcal = Math.round((3.0 * 3.5 * bw / 200) * 7);
         } else {
-          prepMin = 3;
+          prepMin = 3; // 3-min post-walk cool-down (3-min warm-up is built into pad walk)
           prepKcal = Math.round((2.5 * 3.5 * bw / 200) * 3);
         }
       }
@@ -3207,7 +3116,7 @@
     }
 
     /* ==========================================================================
-       6. MULTI-ANGLE ANATOMICAL 2D SVG ANIMATION ENGINE (SIDE + FRONT / TOP-DOWN)
+       6. ANATOMICAL SVG ANIMATION ENGINE (60FPS LOOP)
        ========================================================================== */
     const POSES = {
       floor_press: {
@@ -3357,155 +3266,6 @@
       }
     };
 
-    /* Secondary Camera Angle Poses (Front View or Top-Down View for 3D-like spatial clarity) */
-    const ALT_POSES = {
-      floor_press: {
-        label: 'TOP-DOWN VIEW (45° ELBOWS)', prop: 'top_mat',
-        top:    { head: [90,26], shL: [70,46], shR: [110,46], elL: [62,56], elR: [118,56], haL: [72,48], haR: [108,48], hipL: [78,86], hipR: [102,86], knL: [76,112], knR: [104,112], anL: [76,128], anR: [104,128], dbScale: 1.15 },
-        bottom: { head: [90,26], shL: [70,46], shR: [110,46], elL: [46,64], elR: [134,64], haL: [48,54], haR: [132,54], hipL: [78,86], hipR: [102,86], knL: [76,112], knR: [104,112], anL: [76,128], anR: [104,128], dbScale: 0.88 }
-      },
-      floor_fly: {
-        label: 'TOP-DOWN VIEW (WIDE ARC)', prop: 'top_mat',
-        top:    { head: [90,26], shL: [70,46], shR: [110,46], elL: [72,48], elR: [108,48], haL: [76,46], haR: [104,46], hipL: [78,86], hipR: [102,86], knL: [76,112], knR: [104,112], anL: [76,128], anR: [104,128], dbScale: 1.15 },
-        bottom: { head: [90,26], shL: [70,46], shR: [110,46], elL: [44,52], elR: [136,52], haL: [24,52], haR: [156,52], hipL: [78,86], hipR: [102,86], knL: [76,112], knR: [104,112], anL: [76,128], anR: [104,128], dbScale: 0.88 }
-      },
-      weighted_crunch: {
-        label: 'FRONT VIEW (CHEST LOAD)', prop: 'front_mat',
-        top:    { head: [90,46], shL: [68,58], shR: [112,58], elL: [64,72], elR: [116,72], haL: [82,66], haR: [98,66], hipL: [76,94], hipR: [104,94], knL: [70,76], knR: [110,76], anL: [72,114], anR: [108,114] },
-        bottom: { head: [90,78], shL: [68,86], shR: [112,86], elL: [60,94], elR: [120,94], haL: [82,88], haR: [98,88], hipL: [76,98], hipR: [104,98], knL: [70,76], knR: [110,76], anL: [72,114], anR: [108,114] }
-      },
-      russian_twist: {
-        label: 'FRONT VIEW (RIB ROTATION)', prop: 'front_mat',
-        top:    { head: [90,44], shL: [76,62], shR: [118,58], elL: [94,76], elR: [126,74], haL: [114,76], haR: [122,76], hipL: [76,96], hipR: [104,96], knL: [74,80], knR: [106,80], anL: [78,108], anR: [102,108] },
-        bottom: { head: [90,44], shL: [62,58], shR: [104,62], elL: [54,74], elR: [86,76], haL: [58,76], haR: [66,76], hipL: [76,96], hipR: [104,96], knL: [74,80], knR: [106,80], anL: [78,108], anR: [102,108] }
-      },
-      hollow_hold: {
-        label: 'TOP-DOWN VIEW (SYMMETRY)', prop: 'top_mat',
-        top:    { head: [90,24], shL: [72,44], shR: [108,44], elL: [74,26], elR: [106,26], haL: [76,12], haR: [104,12], hipL: [78,82], hipR: [102,82], knL: [80,106], knR: [100,106], anL: [82,128], anR: [98,128], noDb: true },
-        bottom: { head: [90,24], shL: [72,44], shR: [108,44], elL: [72,26], elR: [108,26], haL: [74,12], haR: [106,12], hipL: [78,82], hipR: [102,82], knL: [80,106], knR: [100,106], anL: [82,128], anR: [98,128], noDb: true }
-      },
-      one_arm_row: {
-        label: 'FRONT VIEW (LEVEL HIPS)', prop: 'front_bench', singleRight: true,
-        top:    { head: [90,42], shL: [68,54], shR: [112,54], elL: [64,74], elR: [122,48], haL: [64,90], haR: [116,66], hipL: [76,82], hipR: [104,82], knL: [74,106], knR: [106,106], anL: [74,128], anR: [106,128] },
-        bottom: { head: [90,42], shL: [68,54], shR: [112,54], elL: [64,74], elR: [116,82], haL: [64,90], haR: [116,106], hipL: [76,82], hipR: [104,82], knL: [74,106], knR: [106,106], anL: [74,128], anR: [106,128] }
-      },
-      bent_row: {
-        label: 'FRONT VIEW (ELBOWS TUCKED)', prop: 'floor',
-        top:    { head: [90,44], shL: [68,54], shR: [112,54], elL: [58,46], elR: [122,46], haL: [64,66], haR: [116,66], hipL: [76,78], hipR: [104,78], knL: [74,104], knR: [106,104], anL: [74,128], anR: [106,128] },
-        bottom: { head: [90,44], shL: [68,54], shR: [112,54], elL: [64,80], elR: [116,80], haL: [66,104], haR: [114,104], hipL: [76,78], hipR: [104,78], knL: [74,104], knR: [106,104], anL: [74,128], anR: [106,128] }
-      },
-      overhead_press: {
-        label: 'FRONT VIEW (OVERHEAD ARC)', prop: 'floor',
-        top:    { head: [90,34], shL: [68,48], shR: [112,48], elL: [72,28], elR: [108,28], haL: [76,12], haR: [104,12], hipL: [78,82], hipR: [102,82], knL: [76,105], knR: [104,105], anL: [76,126], anR: [104,126] },
-        bottom: { head: [90,34], shL: [68,48], shR: [112,48], elL: [50,56], elR: [130,56], haL: [56,40], haR: [124,40], hipL: [78,82], hipR: [102,82], knL: [76,105], knR: [104,105], anL: [76,126], anR: [104,126] }
-      },
-      lateral_raise: {
-        label: 'FRONT VIEW (T-SHAPE PATH)', prop: 'floor',
-        top:    { head: [90,32], shL: [68,46], shR: [112,46], elL: [44,46], elR: [136,46], haL: [22,46], haR: [158,46], hipL: [78,80], hipR: [102,80], knL: [76,104], knR: [104,104], anL: [76,126], anR: [104,126] },
-        bottom: { head: [90,32], shL: [68,46], shR: [112,46], elL: [62,66], elR: [118,66], haL: [64,86], haR: [116,86], hipL: [78,80], hipR: [102,80], knL: [76,104], knR: [104,104], anL: [76,126], anR: [104,126] }
-      },
-      reverse_fly: {
-        label: 'FRONT VIEW (WIDE SWEEP)', prop: 'floor',
-        top:    { head: [90,46], shL: [68,54], shR: [112,54], elL: [44,50], elR: [136,50], haL: [22,48], haR: [158,48], hipL: [76,78], hipR: [104,78], knL: [74,104], knR: [106,104], anL: [74,128], anR: [106,128] },
-        bottom: { head: [90,46], shL: [68,54], shR: [112,54], elL: [66,80], elR: [114,80], haL: [68,104], haR: [112,104], hipL: [76,78], hipR: [104,78], knL: [74,104], knR: [106,104], anL: [74,128], anR: [106,128] }
-      },
-      bicep_curl: {
-        label: 'FRONT VIEW (ELBOWS PINNED)', prop: 'floor',
-        top:    { head: [90,32], shL: [68,46], shR: [112,46], elL: [64,66], elR: [116,66], haL: [66,48], haR: [114,48], hipL: [78,80], hipR: [102,80], knL: [76,104], knR: [104,104], anL: [76,126], anR: [104,126] },
-        bottom: { head: [90,32], shL: [68,46], shR: [112,46], elL: [64,66], elR: [116,66], haL: [62,86], haR: [118,86], hipL: [78,80], hipR: [102,80], knL: [76,104], knR: [104,104], anL: [76,126], anR: [104,126] }
-      },
-      hammer_curl: {
-        label: 'FRONT VIEW (NEUTRAL GRIP)', prop: 'floor',
-        top:    { head: [90,32], shL: [68,46], shR: [112,46], elL: [64,66], elR: [116,66], haL: [68,48], haR: [112,48], hipL: [78,80], hipR: [102,80], knL: [76,104], knR: [104,104], anL: [76,126], anR: [104,126], ang: 90 },
-        bottom: { head: [90,32], shL: [68,46], shR: [112,46], elL: [64,66], elR: [116,66], haL: [62,86], haR: [118,86], hipL: [78,80], hipR: [102,80], knL: [76,104], knR: [104,104], anL: [76,126], anR: [104,126], ang: 90 }
-      },
-      french_press: {
-        label: 'FRONT VIEW (ELBOWS TUCKED IN)', prop: 'floor', centerBell: true,
-        top:    { head: [90,34], shL: [68,48], shR: [112,48], elL: [76,28], elR: [104,28], haL: [84,12], haR: [96,12], hipL: [78,82], hipR: [102,82], knL: [76,105], knR: [104,105], anL: [76,126], anR: [104,126] },
-        bottom: { head: [90,34], shL: [68,48], shR: [112,48], elL: [74,26], elR: [106,26], haL: [84,38], haR: [96,38], hipL: [78,82], hipR: [102,82], knL: [76,105], knR: [104,105], anL: [76,126], anR: [104,126] }
-      },
-      squat: {
-        label: 'FRONT VIEW (KNEE TRACKING)', prop: 'floor', centerBell: true,
-        top:    { head: [90,32], shL: [68,46], shR: [112,46], elL: [72,62], elR: [108,62], haL: [84,54], haR: [96,54], hipL: [76,80], hipR: [104,80], knL: [70,104], knR: [110,104], anL: [68,126], anR: [112,126] },
-        bottom: { head: [90,54], shL: [68,68], shR: [112,68], elL: [72,82], elR: [108,82], haL: [84,74], haR: [96,74], hipL: [74,98], hipR: [106,98], knL: [64,102], knR: [116,102], anL: [68,126], anR: [112,126] }
-      },
-      lunge: {
-        label: 'FRONT VIEW (HIP-WIDTH TRACK)', prop: 'floor',
-        top:    { head: [90,32], shL: [68,46], shR: [112,46], elL: [62,66], elR: [118,66], haL: [60,84], haR: [120,84], hipL: [76,80], hipR: [104,80], knL: [74,104], knR: [106,104], anL: [74,126], anR: [106,126] },
-        bottom: { head: [90,52], shL: [68,66], shR: [112,66], elL: [62,84], elR: [118,84], haL: [60,102], haR: [120,102], hipL: [76,96], hipR: [104,96], knL: [74,114], knR: [106,98], anL: [74,122], anR: [106,126] }
-      },
-      split_squat: {
-        label: 'FRONT VIEW (SINGLE-LEG ALIGN)', prop: 'floor',
-        top:    { head: [90,32], shL: [68,46], shR: [112,46], elL: [62,66], elR: [118,66], haL: [60,84], haR: [120,84], hipL: [76,80], hipR: [104,80], knL: [74,96], knR: [106,104], anL: [74,90], anR: [106,126] },
-        bottom: { head: [90,52], shL: [68,66], shR: [112,66], elL: [62,84], elR: [118,84], haL: [60,102], haR: [120,102], hipL: [76,96], hipR: [104,96], knL: [74,112], knR: [106,98], anL: [74,90], anR: [106,126] }
-      },
-      calf_raise: {
-        label: 'FRONT VIEW (ANKLE STABILITY)', prop: 'floor',
-        top:    { head: [90,22], shL: [68,36], shR: [112,36], elL: [62,56], elR: [118,56], haL: [60,74], haR: [120,74], hipL: [76,70], hipR: [104,70], knL: [74,94], knR: [106,94], anL: [74,116], anR: [106,116] },
-        bottom: { head: [90,32], shL: [68,46], shR: [112,46], elL: [62,66], elR: [118,66], haL: [60,84], haR: [120,84], hipL: [76,80], hipR: [104,80], knL: [74,104], knR: [106,104], anL: [74,125], anR: [106,125] }
-      },
-      rdl: {
-        label: 'FRONT VIEW (BELLS CLOSE TO SHINS)', prop: 'floor',
-        top:    { head: [90,32], shL: [68,46], shR: [112,46], elL: [64,66], elR: [116,66], haL: [72,84], haR: [108,84], hipL: [76,80], hipR: [104,80], knL: [74,104], knR: [106,104], anL: [74,126], anR: [106,126] },
-        bottom: { head: [90,56], shL: [68,64], shR: [112,64], elL: [68,84], elR: [112,84], haL: [74,102], haR: [106,102], hipL: [76,80], hipR: [104,80], knL: [74,104], knR: [106,104], anL: [74,126], anR: [106,126] }
-      },
-      glute_bridge: {
-        label: 'FRONT VIEW (HIP & KNEE WIDTH)', prop: 'front_mat', centerBell: true,
-        top:    { head: [90,82], shL: [68,94], shR: [112,94], elL: [54,104], elR: [126,104], haL: [82,78], haR: [98,78], hipL: [74,76], hipR: [106,76], knL: [68,78], knR: [112,78], anL: [70,114], anR: [110,114] },
-        bottom: { head: [90,88], shL: [68,98], shR: [112,98], elL: [54,106], elR: [126,106], haL: [82,98], haR: [98,98], hipL: [74,104], hipR: [106,104], knL: [68,80], knR: [112,80], anL: [70,114], anR: [110,114] }
-      },
-      plank: {
-        label: 'FRONT VIEW (SHOULDER & HIP LEVEL)', prop: 'front_mat',
-        top:    { head: [90,68], shL: [68,82], shR: [112,82], elL: [68,110], elR: [112,110], haL: [80,110], haR: [100,110], hipL: [76,86], hipR: [104,86], knL: [76,98], knR: [104,98], anL: [76,110], anR: [104,110], noDb: true },
-        bottom: { head: [90,70], shL: [68,84], shR: [112,84], elL: [68,110], elR: [112,110], haL: [80,110], haR: [100,110], hipL: [76,89], hipR: [104,89], knL: [76,100], knR: [104,100], anL: [76,110], anR: [104,110], noDb: true }
-      },
-      dead_bug: {
-        label: 'TOP-DOWN VIEW (CROSS-BODY)', prop: 'top_mat',
-        top:    { head: [90,24], shL: [72,44], shR: [108,44], elL: [72,46], elR: [108,46], haL: [74,44], haR: [106,44], hipL: [78,82], hipR: [102,82], knL: [78,94], knR: [102,94], anL: [78,96], anR: [102,96], noDb: true },
-        bottom: { head: [90,24], shL: [72,44], shR: [108,44], elL: [72,26], elR: [108,46], haL: [74,12], haR: [106,44], hipL: [78,82], hipR: [102,82], knL: [78,94], knR: [102,108], anL: [78,96], anR: [102,128], noDb: true }
-      },
-      wu_march: {
-        label: 'FRONT VIEW (HIGH KNEE DRIVE)', prop: 'front_mat',
-        top:    { head: [90,26], shL: [68,42], shR: [112,42], elL: [58,52], elR: [122,58], haL: [62,38], haR: [118,68], hipL: [76,78], hipR: [104,78], knL: [74,98], knR: [108,74], anL: [74,114], anR: [108,96], noDb: true },
-        bottom: { head: [90,26], shL: [68,42], shR: [112,42], elL: [58,58], elR: [122,52], haL: [62,68], haR: [118,38], hipL: [76,78], hipR: [104,78], knL: [72,74], knR: [106,98], anL: [72,96], anR: [106,114], noDb: true }
-      },
-      wu_circles: {
-        label: 'FRONT VIEW (WIDE CIRCLES)', prop: 'front_mat',
-        top:    { head: [90,26], shL: [68,42], shR: [112,42], elL: [42,32], elR: [138,32], haL: [18,24], haR: [162,24], hipL: [76,78], hipR: [104,78], knL: [74,98], knR: [106,98], anL: [74,114], anR: [106,114], noDb: true },
-        bottom: { head: [90,26], shL: [68,42], shR: [112,42], elL: [42,52], elR: [138,52], haL: [18,60], haR: [162,60], hipL: [76,78], hipR: [104,78], knL: [74,98], knR: [106,98], anL: [74,114], anR: [106,114], noDb: true }
-      },
-      wu_catcow: {
-        label: 'FRONT VIEW (HAND & KNEE WIDTH)', prop: 'front_mat',
-        top:    { head: [90,64], shL: [68,78], shR: [112,78], elL: [66,96], elR: [114,96], haL: [66,114], haR: [114,114], hipL: [76,84], hipR: [104,84], knL: [72,102], knR: [108,102], anL: [72,114], anR: [108,114], noDb: true },
-        bottom: { head: [90,74], shL: [68,72], shR: [112,72], elL: [66,94], elR: [114,94], haL: [66,114], haR: [114,114], hipL: [76,76], hipR: [104,76], knL: [72,100], knR: [108,100], anL: [72,114], anR: [108,114], noDb: true }
-      },
-      wu_squat_hinge: {
-        label: 'FRONT VIEW (STANCE & KNEES)', prop: 'front_mat',
-        top:    { head: [90,28], shL: [68,44], shR: [112,44], elL: [60,54], elR: [120,54], haL: [68,46], haR: [112,46], hipL: [76,78], hipR: [104,78], knL: [72,98], knR: [108,98], anL: [70,114], anR: [110,114], noDb: true },
-        bottom: { head: [90,48], shL: [68,62], shR: [112,62], elL: [60,70], elR: [120,70], haL: [68,62], haR: [112,62], hipL: [74,92], hipR: [106,92], knL: [64,96], knR: [116,96], anL: [70,114], anR: [110,114], noDb: true }
-      },
-      wu_pushup: {
-        label: 'TOP-DOWN VIEW (45° ELBOWS)', prop: 'top_mat',
-        top:    { head: [90,26], shL: [68,46], shR: [112,46], elL: [62,52], elR: [118,52], haL: [54,48], haR: [126,48], hipL: [78,86], hipR: [102,86], knL: [80,108], knR: [100,108], anL: [82,128], anR: [98,128], noDb: true },
-        bottom: { head: [90,26], shL: [68,46], shR: [112,46], elL: [46,62], elR: [134,62], haL: [54,48], haR: [126,48], hipL: [78,86], hipR: [102,86], knL: [80,108], knR: [100,108], anL: [82,128], anR: [98,128], noDb: true }
-      },
-      cd_walk: {
-        label: 'FRONT VIEW (RELAXED STRIDE)', prop: 'front_pad',
-        top:    { head: [90,28], shL: [68,44], shR: [112,44], elL: [60,58], elR: [120,62], haL: [58,68], haR: [122,74], hipL: [76,78], hipR: [104,78], knL: [74,98], knR: [106,94], anL: [74,118], anR: [106,112], noDb: true },
-        bottom: { head: [90,28], shL: [68,44], shR: [112,44], elL: [60,62], elR: [120,58], haL: [58,74], haR: [122,68], hipL: [76,78], hipR: [104,78], knL: [74,94], knR: [106,98], anL: [74,112], anR: [106,118], noDb: true }
-      },
-      cd_chest: {
-        label: 'TOP-DOWN VIEW (PEC STRETCH)', prop: 'top_wall', singleRight: true,
-        top:    { head: [84,64], shL: [68,54], shR: [104,68], elL: [62,74], elR: [122,68], haL: [64,90], haR: [138,54], hipL: [74,78], hipR: [98,84], knL: [72,102], knR: [98,104], anL: [72,126], anR: [98,126], noDb: true },
-        bottom: { head: [76,66], shL: [62,62], shR: [100,66], elL: [56,80], elR: [120,66], haL: [58,96], haR: [138,52], hipL: [70,84], hipR: [96,86], knL: [70,104], knR: [98,104], anL: [72,126], anR: [98,126], noDb: true }
-      },
-      cd_hamstring: {
-        label: 'FRONT VIEW (SQUARE HIPS)', prop: 'floor', singleRight: true,
-        top:    { head: [90,30], shL: [68,46], shR: [112,46], elL: [64,64], elR: [116,64], haL: [66,80], haR: [114,80], hipL: [76,80], hipR: [104,80], knL: [74,104], knR: [106,102], anL: [74,126], anR: [106,122], noDb: true },
-        bottom: { head: [90,56], shL: [68,66], shR: [112,66], elL: [68,84], elR: [112,84], haL: [74,100], haR: [106,100], hipL: [76,80], hipR: [104,80], knL: [74,104], knR: [106,102], anL: [74,126], anR: [106,122], noDb: true }
-      }
-    };
-
     function lerp(a, b, t) { return a + (b - a) * t; }
 
     /* ===== Left / Right side system ===== */
@@ -3513,6 +3273,7 @@
       dead_bug:'ha', rdl:'kn', calf_raise:'an', plank:'ha', wu_march:'kn', cd_chest:'ha', cd_hamstring:'kn' };
     const SIDE_COL = { R: '#38bdf8', L: '#f472b6' };
 
+    // mode: 'set' = all reps on one side, then switch | 'alt' = sides alternate every rep | 'half' = timed, first half R, second half L
     function sideSpecFor(arch, name) {
       const n = name || '';
       const W = (R, L) => (side) => side === 'R' ? R : L;
@@ -3552,6 +3313,7 @@
         `<text x="${x}" y="${ty + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a" font-family="Arial,sans-serif">${side}</text>`;
     }
 
+    // Side for a given elapsed time in endless preview (modal / single big view)
     function previewSide(arch, name, simSec) {
       const sd = sideSpecFor(arch, name);
       if (!sd) return { side: null, text: '' };
@@ -3559,8 +3321,7 @@
       return { side, text: sd.text(side) };
     }
 
-    /* Render Side Profile View (180x140 space) */
-    function buildSidePose(arch, alpha, isModal, big, side) {
+    function buildSvgPose(arch, alpha, isModal, big, side) {
       const spec = POSES[arch] || POSES.floor_press;
       const e = alpha < 0.5 ? 2 * alpha * alpha : 1 - Math.pow(-2 * alpha + 2, 2) / 2;
       const p = {};
@@ -3575,7 +3336,7 @@
       const strokeMain = isModal ? '#f8fafc' : '#0f172a';
       const strokeBack = isModal ? '#64748b' : '#94a3b8';
       const propColor = isModal ? '#334155' : '#cbd5e1';
-      const sw = big ? 7.5 : (isModal ? 5.5 : 6.5);
+      const sw = big ? 8 : (isModal ? 5.5 : 6.5);
 
       let propSvg = '';
       if (spec.prop === 'floor') {
@@ -3629,130 +3390,10 @@
         <line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="${p.hip[0]}" y2="${p.hip[1]}" stroke="${strokeMain}" stroke-width="${sw + 1}" stroke-linecap="round"/>
         <polyline points="${p.hip[0]},${p.hip[1]} ${p.kn[0]},${p.kn[1]} ${p.an[0]},${p.an[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
         <polyline points="${p.sh[0]},${p.sh[1]} ${p.el[0]},${p.el[1]} ${p.ha[0]},${p.ha[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw - 0.8}" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="${p.head[0]}" cy="${p.head[1]}" r="${big ? 10.5 : (isModal ? 8.5 : 9.5)}" fill="${strokeMain}"/>
+        <circle cx="${p.head[0]}" cy="${p.head[1]}" r="${big ? 11 : (isModal ? 8.5 : 9.5)}" fill="${strokeMain}"/>
         ${dbProp}
       `;
       return wrapSide(bodyMarkup, side, p, arch);
-    }
-
-    /* Render Secondary Angle View: Front View or Top-Down View (180x140 space) */
-    function buildAltPose(arch, alpha, big, side) {
-      const spec = ALT_POSES[arch] || ALT_POSES.overhead_press;
-      const e = alpha < 0.5 ? 2 * alpha * alpha : 1 - Math.pow(-2 * alpha + 2, 2) / 2;
-      const p = {};
-      for (const k of Object.keys(spec.top)) {
-        if (Array.isArray(spec.top[k])) {
-          p[k] = [lerp(spec.top[k][0], spec.bottom[k][0], e), lerp(spec.top[k][1], spec.bottom[k][1], e)];
-        } else {
-          p[k] = spec.top[k];
-        }
-      }
-
-      const strokeMain = '#f8fafc';
-      const propColor = '#334155';
-      const sw = big ? 6.5 : 5;
-
-      let propSvg = '';
-      if (spec.prop === 'floor') {
-        propSvg = `<line x1="16" y1="128" x2="164" y2="128" stroke="${propColor}" stroke-width="3" stroke-linecap="round"/>`;
-      } else if (spec.prop === 'front_mat') {
-        propSvg = `<rect x="24" y="115" width="132" height="6" rx="3" fill="${propColor}"/>`;
-      } else if (spec.prop === 'top_mat') {
-        propSvg = `<rect x="44" y="14" width="92" height="118" rx="8" fill="#1e293b" stroke="${propColor}" stroke-width="2.5"/>`;
-      } else if (spec.prop === 'front_bench') {
-        propSvg = `<line x1="16" y1="128" x2="164" y2="128" stroke="${propColor}" stroke-width="2.5"/>
-                   <rect x="48" y="90" width="84" height="7" rx="3" fill="${propColor}"/>
-                   <line x1="58" y1="97" x2="58" y2="128" stroke="${propColor}" stroke-width="4"/>
-                   <line x1="122" y1="97" x2="122" y2="128" stroke="${propColor}" stroke-width="4"/>`;
-      } else if (spec.prop === 'front_pad') {
-        propSvg = `<rect x="34" y="119" width="112" height="8" rx="4" fill="#14b8a6" fill-opacity="0.35" stroke="#0f766e" stroke-width="2"/>`;
-      } else if (spec.prop === 'top_wall') {
-        propSvg = `<rect x="138" y="18" width="8" height="106" rx="2" fill="${propColor}"/>`;
-      }
-
-      const torso = `<polygon points="${p.shL[0]},${p.shL[1]} ${p.shR[0]},${p.shR[1]} ${p.hipR[0]},${p.hipR[1]} ${p.hipL[0]},${p.hipL[1]}"
-                      fill="#1e293b" stroke="${strokeMain}" stroke-width="${sw - 1}" stroke-linejoin="round"/>`;
-
-      const legs = `
-        <polyline points="${p.hipL[0]},${p.hipL[1]} ${p.knL[0]},${p.knL[1]} ${p.anL[0]},${p.anL[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
-        <polyline points="${p.hipR[0]},${p.hipR[1]} ${p.knR[0]},${p.knR[1]} ${p.anR[0]},${p.anR[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
-      `;
-
-      const arms = `
-        <polyline points="${p.shL[0]},${p.shL[1]} ${p.elL[0]},${p.elL[1]} ${p.haL[0]},${p.haL[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw - 0.5}" stroke-linecap="round" stroke-linejoin="round"/>
-        <polyline points="${p.shR[0]},${p.shR[1]} ${p.elR[0]},${p.elR[1]} ${p.haR[0]},${p.haR[1]}" fill="none" stroke="${strokeMain}" stroke-width="${sw - 0.5}" stroke-linecap="round" stroke-linejoin="round"/>
-      `;
-
-      const drawDb = (pt, sc) => {
-        const s = sc || 1;
-        return `<g transform="translate(${pt[0]}, ${pt[1]}) scale(${s}) rotate(${p.ang || 0})">
-                  <rect x="-10" y="-2.5" width="20" height="5" rx="2" fill="#94a3b8"/>
-                  <rect x="-12" y="-6" width="5" height="12" rx="1.5" fill="#f59e0b"/>
-                  <rect x="7" y="-6" width="5" height="12" rx="1.5" fill="#f59e0b"/>
-                </g>`;
-      };
-
-      let dbs = '';
-      if (!p.noDb) {
-        if (spec.centerBell) {
-          const cx = (p.haL[0] + p.haR[0]) / 2;
-          const cy = (p.haL[1] + p.haR[1]) / 2;
-          dbs = drawDb([cx, cy], p.dbScale);
-        } else if (spec.singleRight) {
-          dbs = drawDb(p.haR, p.dbScale);
-        } else {
-          dbs = drawDb(p.haL, p.dbScale) + drawDb(p.haR, p.dbScale);
-        }
-      }
-
-      let sideRing = '';
-      if (side) {
-        const col = SIDE_COL[side];
-        const targetPt = side === 'R' ? p.haR : p.haL;
-        const flip = (side === 'L' && spec.singleRight);
-        const rx = flip ? (180 - p.haR[0]) : targetPt[0];
-        const ry = flip ? p.haR[1] : targetPt[1];
-        sideRing = `<circle cx="${rx}" cy="${ry}" r="14" fill="none" stroke="${col}" stroke-width="3"/>`;
-      }
-
-      const flipWhole = (side === 'L' && spec.singleRight);
-      const rawBody = `
-        ${propSvg}
-        ${torso}
-        ${legs}
-        ${arms}
-        <circle cx="${p.head[0]}" cy="${p.head[1]}" r="${big ? 9.5 : 8}" fill="${strokeMain}"/>
-        ${dbs}
-      `;
-      const finalBody = flipWhole ? `<g transform="translate(180,0) scale(-1,1)">${rawBody}</g>` : rawBody;
-      return finalBody + sideRing;
-    }
-
-    /* Unified Multi-Angle Renderer: 'split' (360x150), 'side' (180x150), or 'front' (180x150) */
-    function buildMultiAngleSvg(arch, alpha, big, side, mode) {
-      const m = mode || appState.viewMode || 'split';
-      const altSpec = ALT_POSES[arch] || ALT_POSES.overhead_press;
-      const altLabel = altSpec.label || 'FRONT VIEW';
-
-      if (m === 'side') {
-        return `
-          <g transform="translate(0, 10)">${buildSidePose(arch, alpha, true, big, side)}</g>
-          <text x="90" y="13" text-anchor="middle" font-size="9" font-weight="800" fill="#5eead4" font-family="Arial,sans-serif">SIDE PROFILE</text>
-        `;
-      }
-      if (m === 'front') {
-        return `
-          <g transform="translate(0, 10)">${buildAltPose(arch, alpha, big, side)}</g>
-          <text x="90" y="13" text-anchor="middle" font-size="9" font-weight="800" fill="#fbbf24" font-family="Arial,sans-serif">${altLabel}</text>
-        `;
-      }
-      return `
-        <g transform="translate(0, 10)">${buildSidePose(arch, alpha, true, big, side)}</g>
-        <line x1="180" y1="8" x2="180" y2="144" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <g transform="translate(180, 10)">${buildAltPose(arch, alpha, big, side)}</g>
-        <text x="90" y="13" text-anchor="middle" font-size="8.5" font-weight="800" fill="#5eead4" font-family="Arial,sans-serif">SIDE PROFILE</text>
-        <text x="270" y="13" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fbbf24" font-family="Arial,sans-serif">${altLabel}</text>
-      `;
     }
 
     let modalRuntime = {
@@ -3762,34 +3403,6 @@
       slowMo: false,
       simSec: 0
     };
-
-    function syncAngleUI() {
-      const m = appState.viewMode;
-      const vb = m === 'split' ? '0 0 360 150' : '0 0 180 150';
-      const modalSvg = document.getElementById('modalSvgCanvas');
-      const modalBox = document.getElementById('modalCanvasBox');
-      const bvSvg = document.getElementById('bvSvg');
-      const bvAngleBtn = document.getElementById('bvAngle');
-
-      if (modalSvg) modalSvg.setAttribute('viewBox', vb);
-      if (modalBox) modalBox.classList.toggle('single-angle', m !== 'split');
-      if (bvSvg) bvSvg.setAttribute('viewBox', vb);
-
-      document.querySelectorAll('.angle-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.viewmode === m);
-      });
-      if (bvAngleBtn) {
-        bvAngleBtn.textContent = m === 'split' ? '📐 Split' : (m === 'side' ? '👤 Side' : '🧍 Front');
-      }
-    }
-
-    function cycleViewMode() {
-      const order = ['split', 'side', 'front'];
-      const next = order[(order.indexOf(appState.viewMode) + 1) % order.length];
-      appState.viewMode = next;
-      persist();
-      syncAngleUI();
-    }
 
     function openFormModal(exObj, exSt) {
       modalRuntime.open = true;
@@ -3814,36 +3427,29 @@
 
       document.getElementById('btnModalPlayPause').textContent = '⏸ Pause';
       document.getElementById('btnModalSlowMo').textContent = '0.5x Slow-Mo: Off';
-      syncAngleUI();
       document.getElementById('formModalBackdrop').classList.add('open');
     }
+
 
     /* ===== Guided Workout (Big View follows the training sequence) ===== */
     const guided = { active: false, steps: [], i: 0, t: 0, playing: true, lastBeepSec: -1, lastPhase: -1 };
 
     function buildGuidedSteps() {
       const wk = appState.selectedWeek, day = appState.selectedDay;
-      if (day === 0) return [];
-      const dayMeta = DAYS.find(d => d.id === day);
       const rec = getDayRecord(wk, day);
       const list = (WEEKS[wk] && WEEKS[wk].workouts[day]) ? WEEKS[wk].workouts[day] : [];
       const steps = [];
-      const isCardioDay = dayMeta && dayMeta.type === 'cardio';
-
       if (appState.includePrepBlocks) {
-        if (isCardioDay) {
-          steps.push({ kind: 'prep', label: 'PAD RAMP-UP', name: 'Bodimax Gentle Ramp-Up (3.5 → 4.0 km/h)', sub: 'Single pad setup • warm ankles & knees before main pace', arch: 'cd_walk', dur: 180, sd: null });
-        } else {
-          WARMUP_STEPS.forEach((w, k) => steps.push({ kind: 'prep', label: 'WARM-UP', name: w.title, sub: 'Warm-up ' + (k + 1) + '/' + WARMUP_STEPS.length, arch: w.arch, dur: w.sec, sd: sideSpecFor(w.arch, w.title), mark: ['warm', w.id] }));
-        }
+        WARMUP_STEPS.forEach((w, k) => steps.push({ kind: 'prep', label: 'WARM-UP', name: w.title, sub: 'Warm-up ' + (k + 1) + '/' + WARMUP_STEPS.length, arch: w.arch, dur: w.sec, sd: sideSpecFor(w.arch, w.title), mark: ['warm', w.id] }));
       }
-
       list.forEach((ex, exIdx) => {
         const st = rec.exState[ex.id];
         if (!st) return;
         for (let sIdx = 0; sIdx < st.sets; sIdx++) {
           const load = st.weight + ' kg ' + (ex.dual ? 'pair' : 'single');
           const sd = sideSpecFor(ex.arch, ex.name);
+          // Unilateral work is prescribed per side. 'set' completes one side
+          // then the other; 'alt' alternates sides with equal reps per side.
           const perSide = Boolean(sd && (sd.mode === 'set' || sd.mode === 'alt'));
           steps.push({ kind: 'set', name: ex.name,
             sub: 'Set ' + (sIdx + 1) + '/' + st.sets + ' • ' + load + ' • ' + st.reps + (perSide ? ' reps EACH side' : ' reps'),
@@ -3859,29 +3465,8 @@
           }
         }
       });
-
-      if (rec.padMode !== 'off' && rec.padDuration > 0) {
-        if (list.length > 0) {
-          steps.push({ kind: 'rest', name: 'Up next: Bodimax Running Pad', sub: 'Unfold pad once • grab water & towel', arch: 'cd_walk', dur: 20 });
-        }
-        const modeTitle = rec.padMode === 'intervals' ? 'Walk/Jog Intervals' : (rec.padMode === 'power' ? 'Power Walk' : 'Steady Fat-Burn Walk');
-        steps.push({
-          kind: 'pad',
-          label: 'BODIMAX PAD',
-          name: 'Bodimax ' + modeTitle + ' (' + rec.padDuration + ' min)',
-          sub: rec.padMode === 'intervals' ? '3 min @ 5.5 km/h Walk • 1 min @ ' + rec.padSpeed.toFixed(1) + ' km/h Jog' : 'Target pace: ' + rec.padSpeed.toFixed(1) + ' km/h • upright core',
-          arch: 'cd_walk',
-          padMode: rec.padMode,
-          padSpeed: rec.padSpeed,
-          dur: rec.padDuration * 60,
-          mark: ['pad']
-        });
-      }
-
       if (appState.includePrepBlocks) {
-        if (list.length > 0 && (rec.padMode === 'off' || rec.padDuration <= 0)) {
-          steps.push({ kind: 'rest', name: 'Up next: Cool-Down', sub: 'Catch your breath', arch: COOLDOWN_STEPS[0].arch, dur: 15 });
-        }
+        steps.push({ kind: 'rest', name: 'Up next: Cool-Down', sub: 'Catch your breath', arch: COOLDOWN_STEPS[0].arch, dur: 15 });
         COOLDOWN_STEPS.forEach((c, k) => steps.push({ kind: 'prep', label: 'COOL-DOWN', name: c.title, sub: 'Cool-down ' + (k + 1) + '/' + COOLDOWN_STEPS.length, arch: c.arch, dur: c.sec, sd: sideSpecFor(c.arch, c.title), mark: ['cool', c.id] }));
       }
       return steps;
@@ -3893,319 +3478,260 @@
       if (step.mark[0] === 'warm') rec.warmupDone[step.mark[1]] = true;
       else if (step.mark[0] === 'cool') rec.cooldownDone[step.mark[1]] = true;
       else if (step.mark[0] === 'set' && rec.exState[step.mark[1]]) rec.exState[step.mark[1]].done[step.mark[2]] = true;
-      else if (step.mark[0] === 'pad') {
-        padRuntime.elapsedSec = rec.padDuration * 60;
-        pausePadTimer();
+      persist();
+      renderAll();
+    }
+
+    function guidedGo(newIdx) {
+      guided.i = Math.max(0, newIdx);
+      guided.t = 0; guided.lastBeepSec = -1; guided.lastPhase = -1;
+      if (guided.i >= guided.steps.length) {
+        guided.i = guided.steps.length;
+        try { SoundFX.chime(); } catch (e) {}
+        if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {} }
       }
-      persist(); renderAll();
     }
 
-    function guidedFirstIncomplete(steps) {
-      const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-      const idx = steps.findIndex(s => {
-        if (!s.mark) return false;
-        if (s.mark[0] === 'warm') return !rec.warmupDone[s.mark[1]];
-        if (s.mark[0] === 'cool') return !rec.cooldownDone[s.mark[1]];
-        if (s.mark[0] === 'set') return !(rec.exState[s.mark[1]] && rec.exState[s.mark[1]].done[s.mark[2]]);
-        if (s.mark[0] === 'pad') return padRuntime.elapsedSec < (rec.padDuration * 60);
-        return false;
-      });
-      return idx >= 0 ? idx : 0;
-    }
-
-    function guidedJump(idx) {
-      if (idx < 0) idx = 0;
-      if (idx >= guided.steps.length) {
-        guided.i = guided.steps.length; guided.t = 0; guided.playing = false;
-        SoundFX.chime();
-        return;
-      }
-      guided.i = idx; guided.t = 0; guided.lastBeepSec = -1; guided.lastPhase = -1;
-      const st = guided.steps[guided.i];
-      if (bv.sound) SoundFX.beep(st.kind === 'rest' ? 420 : 620, 0.14);
-    }
-
-    function openGuidedWorkout() {
+    function startGuidedWorkout() {
+      requestAppWakeLock();
       const steps = buildGuidedSteps();
-      if (!steps.length) { showToast('Nothing scheduled for today'); return; }
-      guided.active = true;
-      guided.steps = steps;
-      guided.playing = true;
-      guidedJump(guidedFirstIncomplete(steps));
-      bv.open = true;
-      syncAngleUI();
-      document.getElementById('bvPlay').textContent = '⏸ Pause';
-      document.getElementById('bvBack').style.display = '';
-      document.getElementById('bvNext').style.display = '';
-      document.getElementById('bigView').classList.add('open');
-      applyBvLayout();
-      bvRequestWakeLock();
+      if (!steps.length) { showToast('Rest day — no workout to start'); return; }
+      try { SoundFX.ensure(); } catch (e) {}
+      guided.steps = steps; guided.active = true; guided.playing = true;
+      guidedGo(0);
+      openBigView(true);
     }
 
-    /* ===== Big View (distance watching) ===== */
-    const bv = { open: false, sound: true, rotated: false, lastPhase: -1, lastSec: -1, wakeLock: null };
-    async function bvRequestWakeLock() {
-      try { if ('wakeLock' in navigator && !bv.wakeLock) bv.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
-    }
-    function bvReleaseWakeLock() {
-      try { if (bv.wakeLock) { bv.wakeLock.release(); bv.wakeLock = null; } } catch (e) {}
-    }
-    function applyBvLayout() {
-      const el = document.getElementById('bigView');
-      const landscape = window.innerWidth > window.innerHeight;
-      el.classList.toggle('rot', bv.rotated && !landscape);
-      el.classList.toggle('wide', landscape || bv.rotated);
-    }
-    function openBigView() {
-      guided.active = false;
-      bv.open = true; bv.lastPhase = -1; bv.lastSec = -1;
-      modalRuntime.playing = true;
-      syncAngleUI();
-      document.getElementById('bvName').textContent = document.getElementById('modalTitle').textContent;
-      document.getElementById('bvSub').textContent = document.getElementById('modalLoadSub').textContent;
-      document.getElementById('bvPlay').textContent = '⏸ Pause';
-      document.getElementById('bvBack').style.display = 'none';
-      document.getElementById('bvNext').style.display = 'none';
-      document.getElementById('bigView').classList.add('open');
-      applyBvLayout();
-      bvRequestWakeLock();
-    }
-    function closeBigView() {
-      bv.open = false; guided.active = false;
-      document.getElementById('bigView').classList.remove('open');
-      bvReleaseWakeLock();
-      releaseAppWakeLockIfIdle();
-    }
-    window.addEventListener('resize', () => { if (bv.open) applyBvLayout(); });
-    document.addEventListener('visibilitychange', () => { if (bv.open && document.visibilityState === 'visible') bvRequestWakeLock(); });
-
-    let lastFrameTs = performance.now();
-
-    function animationLoop(now) {
-      const dt = Math.min(0.1, (now - lastFrameTs) / 1000);
-      lastFrameTs = now;
-
-      const speed = (modalRuntime.slowMo && !bv.open) ? 0.5 : 1.0;
-      if (modalRuntime.playing && !guided.active) {
-        modalRuntime.simSec += dt * speed;
+    // Returns what the Big View should show right now; advances the timeline.
+    function guidedFrame(dt) {
+      if (guided.playing && guided.i < guided.steps.length) guided.t += dt;
+      let st = guided.steps[guided.i];
+      if (st && guided.t >= st.dur) {
+        guidedMarkDone(st);
+        guidedGo(guided.i + 1);
+        st = guided.steps[guided.i];
       }
-
-      const cycle = modalRuntime.simSec % 5;
-      let alpha = 0;
-      let phaseText = 'Lower (3s)';
-      let bvWord = 'LOWER', bvCls = '', bvNum = 3;
-
-      if (cycle < 3) {
-        alpha = cycle / 3;
-        phaseText = `Lower (${Math.ceil(3 - cycle)}s)`;
-        bvWord = 'LOWER'; bvCls = ''; bvNum = Math.ceil(3 - cycle);
-      } else if (cycle < 4) {
-        alpha = 1;
-        phaseText = 'Hold (1s)';
-        bvWord = 'HOLD'; bvCls = 'hold'; bvNum = 1;
-      } else {
-        alpha = 1 - ((cycle - 4) / 1);
-        phaseText = 'Lift (1s)';
-        bvWord = 'LIFT'; bvCls = 'lift'; bvNum = 1;
+      const total = guided.steps.length;
+      if (!st) {
+        return { name: '🎉 Workout complete!', sub: 'Great work — all ' + total + ' steps done', phase: 'DONE', cls: 'done', count: '✓', rep: '', alpha: 0, arch: guided.steps[0] ? guided.steps[0].arch : 'floor_press', beep: -1 };
       }
-
-      const modPrevSide = previewSide(modalRuntime.arch, modalRuntime.name, modalRuntime.simSec);
-      const modalSvg = document.getElementById('modalSvgCanvas');
-      if (modalSvg && modalRuntime.open) {
-        modalSvg.innerHTML = buildMultiAngleSvg(modalRuntime.arch, alpha, false, modPrevSide.side, appState.viewMode);
-        const modLbl = modPrevSide.side ? `${phaseText} • ${modPrevSide.text}` : phaseText;
-        document.getElementById('modalPhaseLabel').textContent = modLbl;
+      const left = st.dur - guided.t;
+      const prog = 'Step ' + (guided.i + 1) + '/' + total;
+      if (st.kind === 'rest') {
+        const a = (guided.t % 5) / 5;
+        return { name: st.name, sub: st.sub, phase: 'REST', cls: 'rest', count: Math.max(1, Math.ceil(left)), rep: prog, alpha: a < 0.5 ? a * 2 : 2 - a * 2, arch: st.arch, beep: left <= 3 ? 1 : -1, beepKey: Math.ceil(left) };
       }
-
-      if (bv.open) {
-        const bvSvg = document.getElementById('bvSvg');
-        const bvPhase = document.getElementById('bvPhase');
-        const bvCount = document.getElementById('bvCount');
-        const bvRep = document.getElementById('bvRep');
-        const bvName = document.getElementById('bvName');
-        const bvSub = document.getElementById('bvSub');
-        const bvSideBadge = document.getElementById('bvSideBadge');
-        const setSide = (side, text) => {
-          bvSideBadge.textContent = text || '';
-          bvSideBadge.className = 'bv-sidebadge' + (side ? ' ' + side : '');
-        };
-
-        if (guided.active) {
-          if (guided.i >= guided.steps.length) {
-            bvName.textContent = 'Workout Complete!';
-            bvSub.textContent = 'Great job • tap Close or Back';
-            bvRep.textContent = 'DONE';
-            bvPhase.textContent = 'DONE'; bvPhase.className = 'bv-phase done';
-            bvCount.textContent = '✓';
-            setSide(null);
-            bvSvg.innerHTML = buildMultiAngleSvg('overhead_press', 0, true, null, appState.viewMode);
-          } else {
-            const st = guided.steps[guided.i];
-            if (guided.playing) guided.t += dt;
-            if (guided.t >= st.dur) { guidedMarkDone(st); guidedJump(guided.i + 1); }
-            else {
-              bvName.textContent = st.name;
-              bvSub.textContent = st.sub;
-              bvRep.textContent = (guided.i + 1) + ' / ' + guided.steps.length;
-
-              if (st.kind === 'rest') {
-                const rem = Math.max(1, Math.ceil(st.dur - guided.t));
-                const sec = Math.floor(guided.t);
-                if (bv.sound && sec !== guided.lastBeepSec && rem <= 3) SoundFX.beep(520, 0.08);
-                guided.lastBeepSec = sec;
-                bvPhase.textContent = 'REST'; bvPhase.className = 'bv-phase rest';
-                bvCount.textContent = rem >= 60 ? formatMMSS(rem) : String(rem);
-                setSide(null);
-                bvSvg.innerHTML = buildMultiAngleSvg(st.arch, 0, true, null, appState.viewMode);
-              } else if (st.kind === 'prep') {
-                const rem = Math.max(1, Math.ceil(st.dur - guided.t));
-                const sec = Math.floor(guided.t);
-                if (bv.sound && sec !== guided.lastBeepSec && rem <= 3) SoundFX.beep(520, 0.08);
-                guided.lastBeepSec = sec;
-                const a = 0.5 - 0.5 * Math.cos((guided.t % 4) * Math.PI / 2);
-                bvPhase.textContent = st.label; bvPhase.className = 'bv-phase prep';
-                bvCount.textContent = rem >= 60 ? formatMMSS(rem) : String(rem);
-                let pSide = null;
-                if (st.sd) {
-                  pSide = st.sd.mode === 'half'
-                    ? (guided.t < st.dur / 2 ? 'R' : 'L')
-                    : (Math.floor(guided.t / 4) % 2 === 0 ? 'R' : 'L');
-                  setSide(pSide, st.sd.text(pSide));
-                } else { setSide(null); }
-                bvSvg.innerHTML = buildMultiAngleSvg(st.arch, a, true, pSide, appState.viewMode);
-              } else if (st.kind === 'pad') {
-                const rem = Math.max(1, Math.ceil(st.dur - guided.t));
-                const sec = Math.floor(guided.t);
-                if (st.padMode === 'intervals') {
-                  const cyc = sec % 240;
-                  const isJog = cyc >= 180;
-                  if (bv.sound && sec !== guided.lastBeepSec && (cyc === 180 || (cyc === 0 && sec > 0))) {
-                    SoundFX.chime();
-                  }
-                  guided.lastBeepSec = sec;
-                  bvPhase.textContent = isJog ? 'JOG ' + st.padSpeed.toFixed(1) : 'WALK 5.5';
-                  bvPhase.className = 'bv-phase ' + (isJog ? 'lift' : 'pad');
-                  setSide(isJog ? 'R' : null, isJog ? 'JOG PHASE (1:00)' : 'WALK PHASE (3:00)');
-                } else {
-                  if (bv.sound && sec !== guided.lastBeepSec && rem <= 3) SoundFX.beep(520, 0.08);
-                  guided.lastBeepSec = sec;
-                  bvPhase.textContent = st.padSpeed.toFixed(1) + ' KM/H';
-                  bvPhase.className = 'bv-phase pad';
-                  setSide(null);
-                }
-                const strideRate = st.padMode === 'intervals' && (sec % 240 >= 180) ? 1.4 : 2.4;
-                const a = 0.5 - 0.5 * Math.cos((guided.t % strideRate) * Math.PI * 2 / strideRate);
-                bvCount.textContent = rem >= 60 ? formatMMSS(rem) : String(rem);
-                bvSvg.innerHTML = buildMultiAngleSvg(st.arch, a, true, null, appState.viewMode);
-              } else {
-                const workT = guided.t - 5;
-                if (workT < 0) {
-                  const rem = Math.max(1, Math.ceil(-workT));
-                  const sec = Math.floor(guided.t);
-                  if (bv.sound && sec !== guided.lastBeepSec) SoundFX.beep(480, 0.08);
-                  guided.lastBeepSec = sec;
-                  bvPhase.textContent = 'GET READY'; bvPhase.className = 'bv-phase ready';
-                  bvCount.textContent = String(rem);
-                  if (st.sd) setSide('R', 'START WITH ' + st.sd.text('R'));
-                  else setSide(null);
-                  bvSvg.innerHTML = buildMultiAngleSvg(st.arch, 0, true, st.sd ? 'R' : null, appState.viewMode);
-                } else {
-                  let side = null, inSideWorkT = workT, repNum = 1, repTotal = st.reps, phaseOff = 0;
-                  if (st.sd && st.sd.mode === 'set') {
-                    const half = st.reps * 5;
-                    if (workT < half) {
-                      side = 'R';
-                    } else if (workT < half + 4) {
-                      const rem = Math.max(1, Math.ceil(half + 4 - workT));
-                      const sec = Math.floor(workT);
-                      if (bv.sound && sec !== guided.lastBeepSec) SoundFX.beep(600, 0.1);
-                      guided.lastBeepSec = sec;
-                      bvPhase.textContent = 'SWITCH SIDES'; bvPhase.className = 'bv-phase ready';
-                      bvCount.textContent = String(rem);
-                      setSide('L', 'NEXT: ' + st.sd.text('L'));
-                      bvSvg.innerHTML = buildMultiAngleSvg(st.arch, 0, true, 'L', appState.viewMode);
-                      side = 'SWITCH';
-                    } else {
-                      side = 'L'; inSideWorkT = workT - half - 4; phaseOff = 10;
-                    }
-                  } else if (st.perSideAlternating) {
-                    const pairIdx = Math.floor(workT / 10);
-                    repNum = Math.min(st.reps, pairIdx + 1);
-                    const sub = workT % 10;
-                    side = sub < 5 ? 'R' : 'L';
-                    inSideWorkT = sub % 5;
-                    phaseOff = side === 'L' ? 10 : 0;
-                  } else if (st.sd && st.sd.mode === 'alt') {
-                    const rIdx = Math.floor(workT / 5);
-                    side = rIdx % 2 === 0 ? 'R' : 'L';
-                    phaseOff = side === 'L' ? 10 : 0;
-                  }
-
-                  if (side !== 'SWITCH') {
-                    if (!st.perSideAlternating) repNum = Math.min(st.reps, Math.floor(inSideWorkT / 5) + 1);
-                    const c = inSideWorkT % 5;
-                    let a = 0, w = 'LOWER', cls = '', n = 3, pIdx = 0;
-                    if (c < 3) { a = c / 3; w = 'LOWER'; n = Math.ceil(3 - c); pIdx = 0; }
-                    else if (c < 4) { a = 1; w = 'HOLD'; cls = 'hold'; n = 1; pIdx = 1; }
-                    else { a = 1 - (c - 4); w = 'LIFT'; cls = 'lift'; n = 1; pIdx = 2; }
-                    pIdx += phaseOff;
-                    if (bv.sound && guided.playing && pIdx !== guided.lastPhase) {
-                      guided.lastPhase = pIdx;
-                      SoundFX.beep(pIdx % 10 === 2 ? 780 : (pIdx % 10 === 1 ? 550 : 420), pIdx % 10 === 2 ? 0.14 : 0.08);
-                    }
-                    bvPhase.textContent = w; bvPhase.className = 'bv-phase ' + cls;
-                    bvCount.textContent = String(n);
-                    bvRep.textContent = (side ? (side === 'R' ? 'RIGHT • ' : 'LEFT • ') : '') + 'Rep ' + repNum + ' / ' + repTotal;
-                    if (st.sd && side) setSide(side, st.sd.text(side));
-                    else setSide(null);
-                    bvSvg.innerHTML = buildMultiAngleSvg(st.arch, a, true, side, appState.viewMode);
-                  }
-                }
-              }
-            }
-          }
-        } else {
-          const pIdx = cycle < 3 ? 0 : (cycle < 4 ? 1 : 2);
-          if (bv.sound && modalRuntime.playing && pIdx !== bv.lastPhase) {
-            bv.lastPhase = pIdx;
-            SoundFX.beep(pIdx === 2 ? 780 : (pIdx === 1 ? 550 : 420), pIdx === 2 ? 0.14 : 0.08);
-          }
-          const prv = previewSide(modalRuntime.arch, modalRuntime.name, modalRuntime.simSec);
-          setSide(prv.side, prv.text);
-          bvSvg.innerHTML = buildMultiAngleSvg(modalRuntime.arch, alpha, true, prv.side, appState.viewMode);
-          bvPhase.textContent = bvWord;
-          bvPhase.className = 'bv-phase ' + bvCls;
-          bvCount.textContent = bvNum;
-          bvRep.textContent = 'Rep ' + (Math.floor(modalRuntime.simSec / 5) + 1);
+      if (st.kind === 'prep') {
+        const m = guided.t % 5;
+        const alpha = m < 3 ? m / 3 : (m < 4 ? 1 : 1 - (m - 4));
+        let side = null, sideText = '', phaseKey, tone;
+        if (st.sd) {
+          side = st.sd.mode === 'half' ? (guided.t < st.dur / 2 ? 'R' : 'L') : (Math.floor(guided.t / 5) % 2 === 0 ? 'R' : 'L');
+          sideText = st.sd.text(side);
+          if (st.sd.mode === 'half') { phaseKey = guided.i + '_' + side; tone = 1; }
         }
+        return { name: st.name, sub: st.sub, phase: st.label, cls: 'prep', count: formatMMSS(left), rep: prog, alpha, arch: st.arch,
+          side, sideText, phaseKey, tone, beep: left <= 3 ? 1 : -1, beepKey: Math.ceil(left) };
       }
+      // set
+      const sd = st.sd;
+      if (guided.t < 5) {
+        const l = 5 - guided.t;
+        return { name: st.name, sub: st.sub, phase: 'GET READY', cls: 'ready', count: Math.max(1, Math.ceil(l)), rep: prog, alpha: 0, arch: st.arch,
+          side: sd ? 'R' : null, sideText: sd ? sd.text('R') : '', beep: 1, beepKey: Math.ceil(l) };
+      }
+      let rt = guided.t - 5;
+      let side = null;
+      let repNo;
+      if (st.perSide && st.perSideAlternating) {
+        const totalReps = st.reps * 2;
+        const repIndex = Math.min(totalReps - 1, Math.floor(rt / 5));
+        side = repIndex % 2 === 0 ? 'R' : 'L';
+        repNo = Math.min(st.reps, Math.floor(repIndex / 2) + 1);
+      } else if (st.perSide) {
+        const half = st.reps * 5;
+        if (rt >= half && rt < half + 4) {
+          const l = half + 4 - rt;
+          return { name: st.name, sub: st.sub, phase: 'SWITCH SIDES', cls: 'ready', count: Math.max(1, Math.ceil(l)), rep: prog, alpha: 0, arch: st.arch,
+            side: 'L', sideText: sd.text('L') + ' NEXT', beep: 1, beepKey: Math.ceil(l) };
+        }
+        if (rt < half) { side = 'R'; } else { side = 'L'; rt -= half + 4; }
+        repNo = Math.min(st.reps, Math.floor(rt / 5) + 1);
+      } else {
+        repNo = Math.min(st.reps, Math.floor(rt / 5) + 1);
+        if (sd) side = (Math.floor(rt / 5) % 2 === 0) ? 'R' : 'L';
+      }
+      const m = rt % 5;
+      const phase = m < 3 ? 0 : (m < 4 ? 1 : 2);
+      const alpha = m < 3 ? m / 3 : (m < 4 ? 1 : 1 - (m - 4));
+      const cl = phase === 0 ? 3 - m : (phase === 1 ? 4 - m : 5 - m);
+      return { name: st.name, sub: st.sub, phase: ['LOWER', 'HOLD', 'LIFT'][phase], cls: ['', 'hold', 'lift'][phase],
+        count: Math.max(1, Math.ceil(cl)), rep: 'Rep ' + repNo + '/' + st.reps, alpha, arch: st.arch,
+        side, sideText: side ? sd.text(side) : '', tone: phase, phaseKey: guided.i + '_' + (side || '') + '_' + Math.floor(rt / 5) + '_' + phase };
+    }
 
-      document.querySelectorAll('.card-anim-svg').forEach(svg => {
-        const arch = svg.getAttribute('data-arch');
-        const exName = svg.getAttribute('data-name') || '';
-        const prv = previewSide(arch, exName, modalRuntime.simSec);
-        svg.innerHTML = buildSidePose(arch, alpha, false, false, prv.side);
+    const bigRuntime = { open: false, playing: true, slowMo: false, sound: true, simSec: 0, arch: 'floor_press', lastPhase: -1, lock: null };
+
+    async function openBigView(isGuided) {
+      bigRuntime.guided = isGuided === true;
+      bigRuntime.open = true;
+      bigRuntime.arch = modalRuntime.arch;
+      bigRuntime.name = modalRuntime.name || '';
+      bigRuntime.simSec = 0;
+      bigRuntime.slowMo = modalRuntime.slowMo;
+      bigRuntime.playing = true;
+      bigRuntime.lastPhase = -1;
+      document.getElementById('bvName').textContent = document.getElementById('modalTitle').textContent;
+      document.getElementById('bvSub').textContent = '';
+      document.getElementById('bvPlay').textContent = '⏸ Pause';
+      document.getElementById('bigView').classList.add('open');
+      updateBigLayout();
+      try {
+        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+      } catch (e) {}
+      updateBigLayout();
+      try { if (navigator.wakeLock) bigRuntime.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+
+    function updateBigLayout() {
+      const bv = document.getElementById('bigView');
+      const rotated = bv.classList.contains('rot');
+      const wide = rotated || window.innerWidth > window.innerHeight;
+      bv.classList.toggle('wide', wide);
+    }
+    window.addEventListener('resize', updateBigLayout);
+
+    function closeBigView() {
+      guided.active = false; bigRuntime.guided = false;
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      document.getElementById('bigView').classList.remove('rot');
+      bigRuntime.open = false;
+      document.getElementById('bigView').classList.remove('open');
+      try { if (bigRuntime.lock) { bigRuntime.lock.release(); bigRuntime.lock = null; } } catch (e) {}
+    }
+
+    function closeFormModal() {
+      if (bigRuntime.open) closeBigView();
+      modalRuntime.open = false;
+      document.getElementById('formModalBackdrop').classList.remove('open');
+    }
+
+    let animClock = 0;
+    let prevFrameTime = null;
+
+    function animationTick(now) {
+      if (prevFrameTime === null) prevFrameTime = now;
+      const rawDt = Math.max(0, (now - prevFrameTime) / 1000);
+      const dt = Math.min(0.1, rawDt); // Smooth visual animation only
+      prevFrameTime = now;
+      animClock += dt;
+
+      // 5s cycle: 0-3s lower, 3-4s hold, 4-5s lift
+      const mod = animClock % 5;
+      const alpha = mod < 3 ? (mod / 3) : (mod < 4 ? 1 : (1 - (mod - 4)));
+
+      const svgs = document.querySelectorAll('.card-anim-svg');
+      const cache = {};
+      svgs.forEach(svg => {
+        const a = svg.getAttribute('data-arch');
+        if (!cache[a]) cache[a] = buildSvgPose(a, alpha, false);
+        svg.innerHTML = cache[a];
       });
 
-      requestAnimationFrame(animationLoop);
+      if (modalRuntime.open) {
+        if (modalRuntime.playing) {
+          modalRuntime.simSec += dt * (modalRuntime.slowMo ? 0.5 : 1.0);
+        }
+        const mMod = modalRuntime.simSec % 5;
+        const mAlpha = mMod < 3 ? (mMod / 3) : (mMod < 4 ? 1 : (1 - (mMod - 4)));
+        const phaseTxt = mMod < 3 ? 'Lower (3s)' : (mMod < 4 ? 'Hold (1s)' : 'Lift (1s)');
+
+        const mps = previewSide(modalRuntime.arch, modalRuntime.name, modalRuntime.simSec);
+        document.getElementById('modalPhaseLabel').textContent = phaseTxt + (mps.side ? ' • ' + mps.text : '');
+        document.getElementById('modalSvgCanvas').innerHTML = buildSvgPose(modalRuntime.arch, mAlpha, true, false, mps.side);
+      }
+
+      if (bigRuntime.open && bigRuntime.guided) {
+        guided.playing = bigRuntime.playing;
+        // requestAnimationFrame can be throttled in the background. Use wall-clock
+        // elapsed time so the guided workout catches up correctly on return.
+        const f = guidedFrame(rawDt);
+        document.getElementById('bvName').textContent = f.name;
+        document.getElementById('bvSub').textContent = f.sub;
+        document.getElementById('bvRep').textContent = f.rep;
+        const phEl = document.getElementById('bvPhase');
+        phEl.textContent = f.phase;
+        phEl.className = 'bv-phase ' + f.cls;
+        document.getElementById('bvCount').textContent = f.count;
+        document.getElementById('bvSvg').innerHTML = buildSvgPose(f.arch, f.alpha, true, true, f.side);
+        const sb = document.getElementById('bvSideBadge');
+        sb.textContent = f.side ? (f.side === 'R' ? '▶ ' : '◀ ') + f.sideText : '';
+        sb.className = 'bv-sidebadge ' + (f.side || '');
+        if (guided.playing) {
+          if (f.phaseKey !== undefined && f.phaseKey !== guided.lastPhase) {
+            if (bigRuntime.sound) { try { SoundFX.beep([520, 760, 940][f.tone], 0.2, 'triangle', 0.35); } catch (e) {} }
+            if (navigator.vibrate) { try { navigator.vibrate(f.tone === 0 ? 60 : 30); } catch (e) {} }
+            guided.lastPhase = f.phaseKey;
+          } else if (f.beep === 1 && f.beepKey !== guided.lastBeepSec) {
+            if (bigRuntime.sound) { try { SoundFX.beep(f.cls === 'ready' ? 700 : 520, 0.12, 'sine', 0.3); } catch (e) {} }
+            guided.lastBeepSec = f.beepKey;
+          }
+        }
+      } else if (bigRuntime.open) {
+        if (bigRuntime.playing) {
+          bigRuntime.simSec += dt * (bigRuntime.slowMo ? 0.5 : 1.0);
+        }
+        const bMod = bigRuntime.simSec % 5;
+        const bAlpha = bMod < 3 ? (bMod / 3) : (bMod < 4 ? 1 : (1 - (bMod - 4)));
+        const phase = bMod < 3 ? 0 : (bMod < 4 ? 1 : 2);
+        const left = phase === 0 ? 3 - bMod : (phase === 1 ? 4 - bMod : 5 - bMod);
+        const phEl = document.getElementById('bvPhase');
+        phEl.textContent = ['LOWER', 'HOLD', 'LIFT'][phase];
+        phEl.className = 'bv-phase ' + ['', 'hold', 'lift'][phase];
+        document.getElementById('bvCount').textContent = Math.max(1, Math.ceil(left));
+        document.getElementById('bvRep').textContent = 'Rep ' + (Math.floor(bigRuntime.simSec / 5) + 1);
+        const ps = previewSide(bigRuntime.arch, bigRuntime.name, bigRuntime.simSec);
+        document.getElementById('bvSvg').innerHTML = buildSvgPose(bigRuntime.arch, bAlpha, true, true, ps.side);
+        const sb2 = document.getElementById('bvSideBadge');
+        sb2.textContent = ps.side ? (ps.side === 'R' ? '▶ ' : '◀ ') + ps.text : '';
+        sb2.className = 'bv-sidebadge ' + (ps.side || '');
+        if (bigRuntime.playing && phase !== bigRuntime.lastPhase) {
+          if (bigRuntime.sound && typeof SoundFX !== 'undefined') {
+            try { SoundFX.beep([520, 760, 940][phase], 0.2, 'triangle', 0.35); } catch (e) {}
+          }
+          if (navigator.vibrate) { try { navigator.vibrate(phase === 0 ? 60 : 30); } catch (e) {} }
+        }
+        bigRuntime.lastPhase = phase;
+      }
+
+      requestAnimationFrame(animationTick);
     }
 
     /* ==========================================================================
-       7. FULL UI RENDER PIPELINE
+       7. UI RENDERING
        ========================================================================== */
     function renderAll() {
       const wk = appState.selectedWeek;
       const dy = appState.selectedDay;
-      const dayMeta = DAYS.find(d => d.id === dy);
       const rec = getDayRecord(wk, dy);
+      const dayMeta = DAYS.find(d => d.id === dy);
 
-      document.getElementById('subHeaderText').textContent = `Age 39 • 167 cm • ${appState.bodyWeight} kg Recomp • 6/8/10 kg`;
+      // 1. Ramadan Mode Button
+      const ramBtn = document.getElementById('btnRamadanMode');
+      const ramTxt = document.getElementById('ramadanBtnText');
+      if (appState.ramadanMode) {
+        ramBtn.classList.add('ramadan-on');
+        ramBtn.setAttribute('aria-pressed', 'true');
+        ramTxt.textContent = 'Ramadan: ON';
+      } else {
+        ramBtn.classList.remove('ramadan-on');
+        ramBtn.setAttribute('aria-pressed', 'false');
+        ramTxt.textContent = 'Ramadan Mode';
+      }
 
-      const rBtn = document.getElementById('btnRamadanMode');
-      rBtn.classList.toggle('ramadan-on', appState.ramadanMode);
-      rBtn.setAttribute('aria-pressed', String(appState.ramadanMode));
-      document.getElementById('ramadanBtnText').textContent = appState.ramadanMode ? 'Ramadan: ON' : 'Ramadan Mode';
-
+      // 2. Week Tabs & Deload Button
       document.querySelectorAll('.week-tab').forEach(btn => {
         btn.classList.toggle('active', Number(btn.dataset.week) === wk);
       });
@@ -4213,74 +3739,86 @@
       deloadBtn.classList.toggle('active', appState.week4Deload);
       deloadBtn.setAttribute('aria-pressed', String(appState.week4Deload));
 
+      // 3. 7-Day Selector Bar (Mon -> Sun order)
+      const orderedDays = [1, 2, 3, 4, 5, 6, 0];
       const dayGrid = document.getElementById('dayGridContainer');
-      dayGrid.innerHTML = DAYS.map(d => {
-        const dRec = getDayRecord(wk, d.id);
+      dayGrid.innerHTML = orderedDays.map(dId => {
+        const dObj = DAYS.find(d => d.id === dId);
+        const dRec = getDayRecord(wk, dId);
+        const isActive = dId === dy;
         let badge = '';
-        if (d.id === 0) {
-          badge = '🌿';
-        } else {
-          const list = (WEEKS[wk] && WEEKS[wk].workouts[d.id]) || [];
-          const totalS = list.reduce((acc, ex) => acc + (dRec.exState[ex.id]?.sets || 0), 0);
-          const doneS = list.reduce((acc, ex) => acc + (dRec.exState[ex.id]?.done.filter(Boolean).length || 0), 0);
-          if (totalS > 0 && doneS === totalS) badge = '✅';
-          else badge = dRec.isFasting ? '🌙' : '☀️';
-        }
+        if (dId === 0) badge = '🌿';
+        else if (dRec.isFasting) badge = '🌙';
+        else if (dId === todayNative) badge = '•';
+
         return `
-          <button type="button" class="day-btn ${d.id === dy ? 'active' : ''}" data-day="${d.id}">
-            <span>${d.short}</span>
+          <button type="button" class="day-btn ${isActive ? 'active' : ''}" data-day="${dId}">
+            <span>${dObj.short}</span>
             <span class="day-badge">${badge}</span>
           </button>
         `;
       }).join('');
 
-      document.getElementById('btnFedDay').className = `seg-btn ${!rec.isFasting ? 'fed-active' : ''}`;
-      document.getElementById('btnFastingDay').className = `seg-btn ${rec.isFasting ? 'fast-active' : ''}`;
-      document.getElementById('focusDayLabel').textContent = `${dayMeta.name} • Week ${wk}`;
-      document.getElementById('focusPhaseTag').textContent = (wk === 4 && appState.week4Deload) ? 'Deload Recovery' : WEEKS[wk].tag;
-      document.getElementById('focusSplitTitle').textContent = dayMeta.split;
-      document.getElementById('focusSplitDesc').textContent = dayMeta.desc;
-      document.getElementById('btnGuidedStart').classList.toggle('hidden', dy === 0);
-      document.getElementById('fastingAdviceBanner').classList.toggle('hidden', !rec.isFasting || dy === 0);
+      // 4. Fed vs. Fasting Segmented Switch & Focus Card
+      const switchBox = document.getElementById('fedFastingSwitch');
+      const btnFed = document.getElementById('btnFedDay');
+      const btnFast = document.getElementById('btnFastingDay');
+      const fastBanner = document.getElementById('fastingAdviceBanner');
+      const recompMealEl = document.getElementById('recompMealPlan');
 
-      const recompTitle = document.getElementById('recompTargetTitle');
-      const recompMeal = document.getElementById('recompMealPlan');
       if (dy === 0) {
-        recompTitle.textContent = '🎯 Rest Day Target: 1,800 kcal • 145g Protein';
-        recompMeal.innerHTML = 'Slightly lower carbs on rest day while keeping <strong>145g protein</strong> high so muscles repair and harden.';
-      } else if (rec.isFasting) {
-        recompTitle.textContent = '🎯 Fasting Target: 1,850 kcal • 145g Protein';
-        recompMeal.innerHTML = '<strong>Iftar (Maghrib):</strong> Dates + water + 55g protein meal • <strong>Post-Tarawih:</strong> 35g protein shake/snack • <strong>Sahur:</strong> 55g slow-digesting protein + oats/eggs.';
+        switchBox.classList.add('hidden');
+        fastBanner.classList.add('hidden');
+        recompMealEl.innerHTML = 'Deficit: -420 kcal (~0.45 kg/wk fat loss). <strong>Rest Day Split:</strong> 3 balanced meals (45–50g protein each) to repair muscle.';
       } else {
-        recompTitle.textContent = '🎯 Fed Day Target: 1,850 kcal • 145g Protein';
-        recompMeal.innerHTML = 'Deficit: -420 kcal (~0.45 kg/wk fat loss). <strong>3 Meals + Post-Workout:</strong> ~45g protein per meal + 30g post-lift protein.';
+        switchBox.classList.remove('hidden');
+        btnFed.className = rec.isFasting ? 'seg-btn' : 'seg-btn fed-active';
+        btnFast.className = rec.isFasting ? 'seg-btn fast-active' : 'seg-btn';
+        fastBanner.classList.toggle('hidden', !rec.isFasting);
+        recompMealEl.innerHTML = rec.isFasting
+          ? 'Deficit: -420 kcal (~0.45 kg/wk fat loss). <strong>Fasting / Ramadan Split:</strong> Sahur (65g protein + slow carbs) + Iftar (80g protein, zero fried/sugary drinks).'
+          : 'Deficit: -420 kcal (~0.45 kg/wk fat loss). <strong>Fed Day Split:</strong> 3 meals (40g protein each) + post-workout whey/eggs (25g protein).';
       }
 
-      const drawerBody = document.getElementById('settingsDrawerBody');
-      const toggleBtn = document.getElementById('btnToggleSettings');
-      drawerBody.classList.toggle('hidden', !appState.settingsOpen);
-      toggleBtn.setAttribute('aria-expanded', String(appState.settingsOpen));
-      document.getElementById('settingsBadgeText').textContent = appState.settingsOpen ? 'Hide Settings' : 'Open Settings';
+      document.getElementById('focusDayLabel').textContent = `${dayMeta.name}${dy === todayNative ? ' (Today)' : ''} • Week ${wk}`;
+      document.getElementById('focusPhaseTag').textContent = appState.week4Deload ? 'Deload Active' : WEEKS[wk].tag;
+      document.getElementById('focusSplitTitle').textContent = dayMeta.split;
+      document.getElementById('focusSplitDesc').textContent = `${dayMeta.desc} ${WEEKS[wk].note}`;
 
-      const padSummary = rec.padMode === 'off' ? 'Pad Off' : `${rec.padDuration}m @ ${rec.padSpeed.toFixed(1)} km/h`;
-      const prepSummary = appState.includePrepBlocks ? ' + Warm/Cool' : '';
-      document.getElementById('settingsSummaryLine').textContent =
-        `${appState.bodyWeight} kg • ${rec.restSec}s rest • ${rec.tempo === 'slow' ? 'Slow 3-1-1' : 'Normal 2-0-1'} • ${padSummary}${prepSummary}`;
+      // 5. Settings Drawer State & Values
+      const drawerBody = document.getElementById('settingsDrawerBody');
+      const badgeTxt = document.getElementById('settingsBadgeText');
+      drawerBody.classList.toggle('hidden', !appState.settingsOpen);
+      badgeTxt.textContent = appState.settingsOpen ? 'Close Settings' : 'Open Settings';
+      document.getElementById('btnToggleSettings').setAttribute('aria-expanded', String(appState.settingsOpen));
 
       document.getElementById('valBodyWeight').textContent = `${appState.bodyWeight} kg`;
       document.getElementById('valPadDuration').textContent = `${rec.padDuration} min`;
       document.getElementById('valPadSpeed').textContent = `${rec.padSpeed.toFixed(1)} km/h`;
 
+      const modeLabel = rec.padMode === 'off' ? 'Pad Off' : `${rec.padDuration}m @ ${rec.padSpeed.toFixed(1)} km/h`;
+      document.getElementById('settingsSummaryLine').textContent =
+        `${appState.bodyWeight} kg • ${rec.restSec}s rest • ${rec.tempo === 'slow' ? 'Slow 3-1-1' : 'Normal 2-0-1'} • ${modeLabel}`;
+
+      document.querySelectorAll('.rest-opt').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.rest) === rec.restSec);
+      });
+      document.querySelectorAll('.tempo-opt').forEach(b => {
+        b.classList.toggle('active', b.dataset.tempo === rec.tempo);
+      });
+      document.querySelectorAll('.pad-mode-opt').forEach(b => {
+        b.classList.toggle('active', b.dataset.pmode === rec.padMode);
+      });
+
+      const intBtn = document.getElementById('btnModeIntervals');
+      intBtn.disabled = rec.isFasting;
+      intBtn.title = rec.isFasting ? 'Disabled during Fasting to prevent dehydration' : '';
+
       const prepBtn = document.getElementById('btnTogglePrepBlocks');
       prepBtn.classList.toggle('active', appState.includePrepBlocks);
       prepBtn.textContent = appState.includePrepBlocks ? 'Included: ON' : 'Included: OFF';
 
-      document.querySelectorAll('.rest-opt').forEach(b => b.classList.toggle('active', Number(b.dataset.rest) === rec.restSec));
-      document.querySelectorAll('.tempo-opt').forEach(b => b.classList.toggle('active', b.dataset.tempo === rec.tempo));
-      document.querySelectorAll('.pad-mode-opt').forEach(b => b.classList.toggle('active', b.dataset.pmode === rec.padMode));
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === rec.activePreset));
-      document.getElementById('btnModeIntervals').classList.toggle('hidden', rec.isFasting);
-
+      // 6. Render Step 1 (Warm-Up) + Step 2 (Strength) + Step 3 (Pad) + Step 4 (Cool-Down) OR Sunday Full Rest
       const strengthSec = document.getElementById('strengthSection');
       const padSec = document.getElementById('bodimaxSection');
       const sunSec = document.getElementById('sundayRestSection');
@@ -4289,229 +3827,237 @@
       if (dy === 0) {
         strengthSec.classList.add('hidden');
         padSec.classList.add('hidden');
-        sunSec.classList.remove('hidden');
         bottomBar.classList.add('hidden');
-
-        document.getElementById('sundayChecklistContainer').innerHTML = SUNDAY_ITEMS.map(item => {
-          const checked = Boolean(rec.sundayChecks[item.id]);
-          return `
-            <button type="button" class="choice-btn ${checked ? 'active' : ''}" data-sunid="${item.id}"
-              style="display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px;">
-              <span style="font-size: 16px;">${checked ? '☑' : '☐'}</span>
-              <span>${item.text}</span>
-            </button>
-          `;
-        }).join('');
+        sunSec.classList.remove('hidden');
+        updateWarmCoolUI();
+        renderSundayChecklist(rec);
       } else {
         sunSec.classList.add('hidden');
         padSec.classList.remove('hidden');
         bottomBar.classList.remove('hidden');
+        updateWarmCoolUI();
 
-        const rawList = (WEEKS[wk] && WEEKS[wk].workouts[dy]) || [];
-        if (rawList.length === 0) {
+        const exercises = WEEKS[wk].workouts[dy] || [];
+        if (exercises.length === 0) {
           strengthSec.classList.add('hidden');
         } else {
           strengthSec.classList.remove('hidden');
-          const totalSets = rawList.reduce((acc, ex) => acc + (rec.exState[ex.id]?.sets || 0), 0);
-          const doneSets = rawList.reduce((acc, ex) => acc + (rec.exState[ex.id]?.done.filter(Boolean).length || 0), 0);
-          document.getElementById('setsCounterLabel').textContent = `${doneSets} / ${totalSets} Sets Done`;
-
-          document.getElementById('exerciseListContainer').innerHTML = rawList.map(ex => {
-            const st = rec.exState[ex.id];
-            const allDone = st.done.length > 0 && st.done.every(Boolean);
-            const loadNote = `${st.weight} kg ${ex.dual ? 'pair' : 'single'}`;
-
-            return `
-              <article class="ex-card ${allDone ? 'completed' : ''}">
-                <div class="ex-top">
-                  <button type="button" class="anim-thumb-btn" data-guide="${ex.id}" aria-label="Open multi-angle form guide for ${ex.name}">
-                    <svg class="card-anim-svg" data-arch="${ex.arch}" data-name="${ex.name}" viewBox="0 0 180 140" width="74" height="58"></svg>
-                    <span class="anim-thumb-label">▶ Multi-Angle</span>
-                  </button>
-                  <div class="ex-info">
-                    ${allDone ? '<span class="ex-done-pill">✓ Completed</span>' : ''}
-                    <h3 class="ex-name">${ex.name}</h3>
-                    <p class="ex-cue">${ex.cue}</p>
-                    <div class="ex-action-row">
-                      <button type="button" class="btn-form-guide" data-guide="${ex.id}">🎬 2-Angle Form Guide</button>
-                      <span class="focus-tag">${ex.muscle} • ${loadNote}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="weight-pills">
-                  ${[6, 8, 10].map(w => `
-                    <button type="button" class="w-pill ${st.weight === w ? 'active-' + w : ''}" data-exid="${ex.id}" data-w="${w}">
-                      ${w} kg ${st.weight === w ? '✓' : ''}
-                    </button>
-                  `).join('')}
-                </div>
-
-                <div class="sr-adjuster">
-                  <div class="sr-group">
-                    <span>Sets:</span>
-                    <button type="button" class="sr-btn" data-exid="${ex.id}" data-adj="sets" data-delta="-1">−</button>
-                    <span class="sr-num">${st.sets}</span>
-                    <button type="button" class="sr-btn" data-exid="${ex.id}" data-adj="sets" data-delta="1">+</button>
-                  </div>
-                  <div class="sr-group">
-                    <span>Reps:</span>
-                    <button type="button" class="sr-btn" data-exid="${ex.id}" data-adj="reps" data-delta="-1">−</button>
-                    <span class="sr-num">${st.reps}</span>
-                    <button type="button" class="sr-btn" data-exid="${ex.id}" data-adj="reps" data-delta="1">+</button>
-                  </div>
-                </div>
-
-                <div class="sets-row">
-                  ${st.done.map((isDone, idx) => `
-                    <button type="button" class="set-btn ${isDone ? 'done' : ''}" data-exid="${ex.id}" data-setidx="${idx}">
-                      ${isDone ? `✓ Set ${idx + 1}` : `Set ${idx + 1} (${st.reps})`}
-                    </button>
-                  `).join('')}
-                </div>
-              </article>
-            `;
-          }).join('');
+          renderExerciseCards(exercises, rec);
         }
+        updatePadUI();
       }
 
-      updateWarmCoolUI();
       updateSimulationBar();
-      updatePadUI();
       updateRestUI();
     }
 
-    /* ==========================================================================
-       8. EVENT BINDINGS
-       ========================================================================== */
-    function bindEvents() {
-      const themeBtn = document.getElementById('btnThemeToggle');
-      const applyTheme = (mode) => {
-        const dark = mode === 'dark';
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#080f1c' : '#0f766e');
-        if (themeBtn) {
-          themeBtn.setAttribute('aria-pressed', String(dark));
-          themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-          document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
-          document.getElementById('themeText').textContent = dark ? 'Light' : 'Dark';
-        }
-      };
-      let savedTheme = null;
-      try { savedTheme = localStorage.getItem('atp_theme'); } catch (e) {}
-      if (savedTheme !== 'dark' && savedTheme !== 'light') {
-        savedTheme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-      }
-      applyTheme(savedTheme);
-      if (themeBtn) themeBtn.addEventListener('click', () => {
-        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        try { localStorage.setItem('atp_theme', next); } catch (e) {}
-        applyTheme(next);
-      });
+    function renderExerciseCards(exercises, rec) {
+      const container = document.getElementById('exerciseListContainer');
+      let totalSets = 0;
+      let doneSets = 0;
 
+      container.innerHTML = exercises.map(ex => {
+        if (!rec.exState[ex.id]) {
+          rec.exState[ex.id] = { weight: ex.weight, sets: ex.sets, reps: ex.reps, done: Array(ex.sets).fill(false) };
+        }
+        const st = rec.exState[ex.id];
+        if (st.done.length !== st.sets) {
+          const prev = st.done.slice();
+          st.done = Array.from({ length: st.sets }, (_, i) => Boolean(prev[i]));
+        }
+
+        totalSets += st.sets;
+        const doneCount = st.done.filter(Boolean).length;
+        doneSets += doneCount;
+        const allDone = doneCount === st.sets && st.sets > 0;
+
+        const setButtonsHtml = st.done.map((isChecked, idx) => `
+          <button type="button" class="set-btn ${isChecked ? 'done' : ''}" data-exid="${ex.id}" data-setidx="${idx}">
+            ${isChecked ? '✓ ' : ''}Set ${idx + 1}
+          </button>
+        `).join('');
+
+        return `
+          <article class="ex-card ${allDone ? 'completed' : ''}">
+            <div class="ex-top">
+              <button type="button" class="anim-thumb-btn" data-guide-ex="${ex.id}" aria-label="View animation for ${ex.name}">
+                <svg class="card-anim-svg" data-arch="${ex.arch}" viewBox="0 0 180 140" width="72" height="56"></svg>
+                <span class="anim-thumb-label">▶ Form</span>
+              </button>
+
+              <div class="ex-info">
+                <h3 class="ex-name">${ex.name}</h3>
+                <p class="ex-cue">${ex.cue}</p>
+                <div class="ex-action-row">
+                  <button type="button" class="btn-form-guide" data-guide-ex="${ex.id}">
+                    ▶ Form Guide
+                  </button>
+                  <span style="font-size: 11px; font-weight: 700; color: var(--text-soft);">
+                    ${st.sets} sets × ${st.reps} reps${sideSpecFor(ex.arch, ex.name) && ['set','alt'].includes(sideSpecFor(ex.arch, ex.name).mode) ? ' / side' : ''}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tappable 6 kg / 8 kg / 10 kg Weight Selector Pills -->
+            <div class="weight-pills">
+              <button type="button" class="w-pill ${st.weight === 6 ? 'active-6' : ''}" data-w-ex="${ex.id}" data-wval="6">6 kg</button>
+              <button type="button" class="w-pill ${st.weight === 8 ? 'active-8' : ''}" data-w-ex="${ex.id}" data-wval="8">8 kg</button>
+              <button type="button" class="w-pill ${st.weight === 10 ? 'active-10' : ''}" data-w-ex="${ex.id}" data-wval="10">10 kg</button>
+            </div>
+
+            <!-- Sets & Reps Inline Adjuster -->
+            <div class="sr-adjuster">
+              <div class="sr-group">
+                <span>Sets:</span>
+                <button type="button" class="sr-btn" data-adj="sets" data-delta="-1" data-exid="${ex.id}">−</button>
+                <span class="sr-num">${st.sets}</span>
+                <button type="button" class="sr-btn" data-adj="sets" data-delta="1" data-exid="${ex.id}">+</button>
+              </div>
+              <div class="sr-group">
+                <span>Reps:</span>
+                <button type="button" class="sr-btn" data-adj="reps" data-delta="-2" data-exid="${ex.id}">−</button>
+                <span class="sr-num">${st.reps}</span>
+                <button type="button" class="sr-btn" data-adj="reps" data-delta="2" data-exid="${ex.id}">+</button>
+              </div>
+            </div>
+
+            <!-- Set Completion Checkboxes -->
+            <div class="sets-row">
+              ${setButtonsHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.getElementById('setsCounterLabel').textContent = `${doneSets} / ${totalSets} Sets Done`;
+    }
+
+    function renderSundayChecklist(rec) {
+      const box = document.getElementById('sundayChecklistContainer');
+      box.innerHTML = SUNDAY_ITEMS.map(item => {
+        const checked = Boolean(rec.sundayChecks[item.id]);
+        return `
+          <button type="button" class="set-btn ${checked ? 'done' : ''}" data-sun-id="${item.id}"
+            style="text-align: left; padding: 10px 12px; display: flex; align-items: center; gap: 10px;">
+            <span>${checked ? '✓' : '○'}</span>
+            <span style="font-size: 12px;">${item.text}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       8. UNIFIED EVENT WIRING (DIRECT LISTENERS + DOCUMENT DELEGATION)
+       ========================================================================== */
+    function initApp() {
+      const initialRec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+      restRuntime.secondsLeft = initialRec.restSec;
+
+      // 1. Ramadan Mode Toggle
       document.getElementById('btnRamadanMode').addEventListener('click', () => {
         appState.ramadanMode = !appState.ramadanMode;
-        const wk = appState.selectedWeek;
-        const dy = appState.selectedDay;
-        if (dy !== 0) {
-          appState.dayRecords[`${wk}_${dy}`] = buildFreshDayRecord(wk, dy, appState.ramadanMode);
+        for (let w = 1; w <= 4; w++) {
+          for (let d = 1; d <= 6; d++) {
+            const key = `${w}_${d}`;
+            appState.dayRecords[key] = buildFreshDayRecord(w, d, getDefaultFastingForDay(d));
+          }
+        }
+        resetRestTimer();
+        resetPadTimer();
+        resetWarmTimer();
+        resetCoolTimer();
+        persist();
+        renderAll();
+        showToast(appState.ramadanMode ? '🌙 Ramadan Mode ON (Mon–Sat Fasting)' : 'Ramadan Mode OFF');
+      });
+
+      // 2. Reset Today Button
+      document.getElementById('btnResetToday').addEventListener('click', () => {
+        const w = appState.selectedWeek;
+        const d = appState.selectedDay;
+        const keepFast = getDayRecord(w, d).isFasting;
+        appState.dayRecords[`${w}_${d}`] = buildFreshDayRecord(w, d, keepFast);
+        resetRestTimer();
+        resetPadTimer();
+        resetWarmTimer();
+        resetCoolTimer();
+        persist();
+        renderAll();
+        showToast('🔄 Today reset to fresh defaults');
+      });
+
+      // 3. Week 1–4 Tabs
+      document.querySelectorAll('.week-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.selectedWeek = Number(btn.dataset.week);
           resetRestTimer();
           resetPadTimer();
+          resetWarmTimer();
+          resetCoolTimer();
+          persist();
+          renderAll();
+          showToast(`Switched to Week ${appState.selectedWeek}`);
+        });
+      });
+
+      // 4. Next Week Button
+      document.getElementById('btnNextWeek').addEventListener('click', () => {
+        appState.selectedWeek = (appState.selectedWeek % 4) + 1;
+        resetRestTimer();
+        resetPadTimer();
+        resetWarmTimer();
+        resetCoolTimer();
+        persist();
+        renderAll();
+        showToast(`Advanced to Week ${appState.selectedWeek}`);
+      });
+
+      // 5. Deload Toggle Pill
+      document.getElementById('btnDeload').addEventListener('click', () => {
+        appState.week4Deload = !appState.week4Deload;
+        for (let d = 1; d <= 6; d++) {
+          const isFast = getDayRecord(appState.selectedWeek, d).isFasting;
+          appState.dayRecords[`${appState.selectedWeek}_${d}`] = buildFreshDayRecord(appState.selectedWeek, d, isFast);
         }
         persist();
         renderAll();
-        showToast(appState.ramadanMode ? 'Ramadan Mode ON (Fasting Defaults)' : 'Ramadan Mode OFF');
+        showToast(appState.week4Deload ? 'Deload Mode ON (2 sets)' : 'Deload Mode OFF');
       });
 
-      document.getElementById('btnResetToday').addEventListener('click', () => {
-        const wk = appState.selectedWeek;
-        const dy = appState.selectedDay;
-        const currentFast = getDayRecord(wk, dy).isFasting;
-        appState.dayRecords[`${wk}_${dy}`] = buildFreshDayRecord(wk, dy, currentFast);
-        resetRestTimer();
-        resetPadTimer();
-        resetWarmTimer();
-        resetCoolTimer();
-        persist();
-        renderAll();
-        showToast('Today reset to fresh defaults');
-      });
-
-      document.getElementById('weekTabsContainer').addEventListener('click', e => {
-        const btn = e.target.closest('.week-tab');
-        if (!btn) return;
-        appState.selectedWeek = Number(btn.dataset.week);
-        resetRestTimer();
-        resetPadTimer();
-        resetWarmTimer();
-        resetCoolTimer();
-        persist();
-        renderAll();
-      });
-
-      document.getElementById('btnNextWeek').addEventListener('click', () => {
-        appState.selectedWeek = appState.selectedWeek >= 4 ? 1 : appState.selectedWeek + 1;
-        resetRestTimer();
-        resetPadTimer();
-        resetWarmTimer();
-        resetCoolTimer();
-        persist();
-        renderAll();
-        showToast(`Switched to Week ${appState.selectedWeek}`);
-      });
-
-      document.getElementById('btnDeload').addEventListener('click', () => {
-        appState.week4Deload = !appState.week4Deload;
-        if (appState.week4Deload) appState.selectedWeek = 4;
-        const dy = appState.selectedDay;
-        const isFast = getDayRecord(4, dy).isFasting;
-        appState.dayRecords[`4_${dy}`] = buildFreshDayRecord(4, dy, isFast);
-        resetRestTimer();
-        persist();
-        renderAll();
-        showToast(appState.week4Deload ? 'Week 4 Deload Active (2 sets)' : 'Week 4 Full Volume');
-      });
-
-      document.getElementById('dayGridContainer').addEventListener('click', e => {
-        const btn = e.target.closest('.day-btn');
-        if (!btn) return;
-        appState.selectedDay = Number(btn.dataset.day);
-        resetRestTimer();
-        resetPadTimer();
-        resetWarmTimer();
-        resetCoolTimer();
-        persist();
-        renderAll();
-      });
-
+      // 6. Fed vs. Fasting Segmented Switch
       document.getElementById('btnFedDay').addEventListener('click', () => {
-        const wk = appState.selectedWeek;
-        const dy = appState.selectedDay;
-        appState.dayRecords[`${wk}_${dy}`] = buildFreshDayRecord(wk, dy, false);
+        const w = appState.selectedWeek;
+        const d = appState.selectedDay;
+        if (!getDayRecord(w, d).isFasting) return;
+        appState.dayRecords[`${w}_${d}`] = buildFreshDayRecord(w, d, false);
         resetRestTimer();
         resetPadTimer();
         persist();
         renderAll();
-        showToast('Switched to Fed / Normal Day');
+        showToast('☀️ Fed / Normal Day preset applied');
       });
 
       document.getElementById('btnFastingDay').addEventListener('click', () => {
-        const wk = appState.selectedWeek;
-        const dy = appState.selectedDay;
-        appState.dayRecords[`${wk}_${dy}`] = buildFreshDayRecord(wk, dy, true);
+        const w = appState.selectedWeek;
+        const d = appState.selectedDay;
+        if (getDayRecord(w, d).isFasting) return;
+        appState.dayRecords[`${w}_${d}`] = buildFreshDayRecord(w, d, true);
         resetRestTimer();
         resetPadTimer();
         persist();
         renderAll();
-        showToast('Switched to Fasting Day');
+        showToast('🌙 Fasting Day preset applied');
       });
 
+      // 7. Collapsible Settings Drawer Toggle
       document.getElementById('btnToggleSettings').addEventListener('click', () => {
         appState.settingsOpen = !appState.settingsOpen;
         persist();
         renderAll();
       });
 
+      // 8. Body Weight − / +
       document.getElementById('btnBwMinus').addEventListener('click', () => {
         appState.bodyWeight = Math.max(45, appState.bodyWeight - 1);
         persist();
@@ -4523,10 +4069,7 @@
         renderAll();
       });
 
-      document.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => applyAdaptivePreset(btn.dataset.preset));
-      });
-
+      // 9. Rest Option Buttons
       document.querySelectorAll('.rest-opt').forEach(btn => {
         btn.addEventListener('click', () => {
           const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
@@ -4537,6 +4080,7 @@
         });
       });
 
+      // 10. Tempo Option Buttons
       document.querySelectorAll('.tempo-opt').forEach(btn => {
         btn.addEventListener('click', () => {
           const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
@@ -4546,202 +4090,109 @@
         });
       });
 
+      // 11. Global Dumbbell Quick-Set Buttons
       document.querySelectorAll('.global-w-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const w = Number(btn.dataset.gweight);
+          const wVal = Number(btn.dataset.gweight);
           const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-          Object.keys(rec.exState).forEach(id => {
-            rec.exState[id].weight = w;
+          Object.keys(rec.exState).forEach(exId => {
+            rec.exState[exId].weight = wVal;
           });
           persist();
           renderAll();
-          showToast(`All exercises set to ${w} kg`);
+          showToast(`All exercises set to ${wVal} kg`);
         });
       });
 
+      // 12. Bodimax Mode Option Buttons
       document.querySelectorAll('.pad-mode-opt').forEach(btn => {
         btn.addEventListener('click', () => {
+          const mode = btn.dataset.pmode;
           const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-          rec.padMode = btn.dataset.pmode;
-          if (rec.padMode !== 'off' && rec.padDuration === 0) rec.padDuration = 30;
-          if (rec.padMode === 'intervals' && rec.padSpeed < 7.0) rec.padSpeed = 7.5;
-          if (rec.padMode === 'steady' && rec.padSpeed > 6.5) rec.padSpeed = 5.5;
+          if (mode === 'intervals' && rec.isFasting) return;
+          rec.padMode = mode;
+          if (mode === 'steady') { rec.padSpeed = rec.isFasting ? 5.0 : 5.5; if (rec.padDuration === 0) rec.padDuration = 30; }
+          if (mode === 'power')  { rec.padSpeed = 5.8; if (rec.padDuration === 0) rec.padDuration = 30; }
+          if (mode === 'intervals') { rec.padSpeed = 7.8; if (rec.padDuration === 0) rec.padDuration = 30; }
+          if (mode === 'off') { rec.padDuration = 0; }
           resetPadTimer();
           persist();
           renderAll();
         });
       });
 
+      // 13. Pad Duration & Speed Steppers
       document.getElementById('btnPadDurMinus').addEventListener('click', () => {
         const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-        rec.padDuration = Math.max(10, rec.padDuration - 5);
+        if (rec.padMode === 'off') rec.padMode = 'steady';
+        rec.padDuration = Math.max(10, (rec.padDuration || 30) - 5);
         resetPadTimer();
         persist();
         renderAll();
       });
       document.getElementById('btnPadDurPlus').addEventListener('click', () => {
         const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-        rec.padDuration = Math.min(90, rec.padDuration + 5);
+        if (rec.padMode === 'off') rec.padMode = 'steady';
+        rec.padDuration = Math.min(90, (rec.padDuration || 30) + 5);
         resetPadTimer();
         persist();
         renderAll();
       });
-
       document.getElementById('btnPadSpdMinus').addEventListener('click', () => {
         const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-        rec.padSpeed = Math.max(3.5, Number((rec.padSpeed - 0.5).toFixed(1)));
+        rec.padSpeed = Math.max(3.5, Math.round((rec.padSpeed - 0.5) * 10) / 10);
         persist();
         renderAll();
       });
       document.getElementById('btnPadSpdPlus').addEventListener('click', () => {
         const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-        rec.padSpeed = Math.min(8.5, Number((rec.padSpeed + 0.5).toFixed(1)));
+        rec.padSpeed = Math.min(8.5, Math.round((rec.padSpeed + 0.5) * 10) / 10);
         persist();
         renderAll();
       });
 
+      // 14. Bodimax Pad Timer Buttons
+      document.getElementById('btnPadStart').addEventListener('click', startPadTimer);
+      document.getElementById('btnPadPause').addEventListener('click', pausePadTimer);
+      document.getElementById('btnPadReset').addEventListener('click', () => {
+        resetPadTimer();
+        showToast('Pad timer reset');
+      });
+
+      // 14b. Warm-Up & Cool-Down Toggle and Timer Controls
       document.getElementById('btnTogglePrepBlocks').addEventListener('click', () => {
         appState.includePrepBlocks = !appState.includePrepBlocks;
         persist();
         renderAll();
-        showToast(appState.includePrepBlocks ? 'Warm-Up & Cool-Down Included' : 'Warm-Up & Cool-Down Hidden');
+        showToast(appState.includePrepBlocks ? 'Warm-Up & Cool-Down ON' : 'Warm-Up & Cool-Down Hidden');
       });
 
       document.getElementById('btnWarmStart').addEventListener('click', startWarmTimer);
       document.getElementById('btnWarmPause').addEventListener('click', pauseWarmTimer);
       document.getElementById('btnWarmSkip').addEventListener('click', skipWarmStep);
-      document.getElementById('btnWarmReset').addEventListener('click', resetWarmTimer);
-
-      document.getElementById('btnWarmActivePreview').addEventListener('click', () => {
-        const st = WARMUP_STEPS[warmRuntime.stepIdx] || WARMUP_STEPS[0];
-        openFormModal({ name: st.title, arch: st.arch, muscle: st.muscle, sec: st.sec, isRoutine: true }, null);
-      });
-
-      document.getElementById('warmStepsList').addEventListener('click', e => {
-        const guideBtn = e.target.closest('[data-guide-routine="warm"]');
-        if (guideBtn) {
-          const idx = Number(guideBtn.dataset.routineIdx);
-          const st = WARMUP_STEPS[idx];
-          if (st) openFormModal({ name: st.title, arch: st.arch, muscle: st.muscle, sec: st.sec, isRoutine: true }, null);
-          return;
-        }
-        const btn = e.target.closest('.r-step-btn');
-        if (!btn) return;
-        const id = btn.dataset.warmId;
-        const idx = Number(btn.dataset.warmIdx);
-        const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-        rec.warmupDone[id] = !rec.warmupDone[id];
-        warmRuntime.stepIdx = idx;
-        warmRuntime.secondsLeft = WARMUP_STEPS[idx].sec;
-        SoundFX.beep(560, 0.08);
-        persist();
-        updateWarmCoolUI();
+      document.getElementById('btnWarmReset').addEventListener('click', () => {
+        resetWarmTimer();
+        showToast('Warm-Up reset');
       });
 
       document.getElementById('btnCoolStart').addEventListener('click', startCoolTimer);
       document.getElementById('btnCoolPause').addEventListener('click', pauseCoolTimer);
       document.getElementById('btnCoolSkip').addEventListener('click', skipCoolStep);
-      document.getElementById('btnCoolReset').addEventListener('click', resetCoolTimer);
+      document.getElementById('btnCoolReset').addEventListener('click', () => {
+        resetCoolTimer();
+        showToast('Cool-Down reset');
+      });
 
+      document.getElementById('btnWarmActivePreview').addEventListener('click', () => {
+        const st = WARMUP_STEPS[warmRuntime.stepIdx] || WARMUP_STEPS[0];
+        openFormModal({ name: st.title, arch: st.arch, muscle: st.muscle, sec: st.sec, isRoutine: true }, null);
+      });
       document.getElementById('btnCoolActivePreview').addEventListener('click', () => {
         const st = COOLDOWN_STEPS[coolRuntime.stepIdx] || COOLDOWN_STEPS[0];
         openFormModal({ name: st.title, arch: st.arch, muscle: st.muscle, sec: st.sec, isRoutine: true }, null);
       });
 
-      document.getElementById('coolStepsList').addEventListener('click', e => {
-        const guideBtn = e.target.closest('[data-guide-routine="cool"]');
-        if (guideBtn) {
-          const idx = Number(guideBtn.dataset.routineIdx);
-          const st = COOLDOWN_STEPS[idx];
-          if (st) openFormModal({ name: st.title, arch: st.arch, muscle: st.muscle, sec: st.sec, isRoutine: true }, null);
-          return;
-        }
-        const btn = e.target.closest('.r-step-btn');
-        if (!btn) return;
-        const id = btn.dataset.coolId;
-        const idx = Number(btn.dataset.coolIdx);
-        const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-        rec.cooldownDone[id] = !rec.cooldownDone[id];
-        coolRuntime.stepIdx = idx;
-        coolRuntime.secondsLeft = COOLDOWN_STEPS[idx].sec;
-        SoundFX.beep(560, 0.08);
-        persist();
-        updateWarmCoolUI();
-      });
-
-      document.getElementById('exerciseListContainer').addEventListener('click', e => {
-        const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-        const rawList = (WEEKS[appState.selectedWeek] && WEEKS[appState.selectedWeek].workouts[appState.selectedDay]) || [];
-
-        const guideBtn = e.target.closest('[data-guide]');
-        if (guideBtn) {
-          const exId = guideBtn.dataset.guide;
-          const exObj = rawList.find(x => x.id === exId);
-          if (exObj && rec.exState[exId]) openFormModal(exObj, rec.exState[exId]);
-          return;
-        }
-
-        const wBtn = e.target.closest('.w-pill');
-        if (wBtn) {
-          const exId = wBtn.dataset.exid;
-          rec.exState[exId].weight = Number(wBtn.dataset.w);
-          persist();
-          renderAll();
-          return;
-        }
-
-        const srBtn = e.target.closest('.sr-btn');
-        if (srBtn) {
-          const exId = srBtn.dataset.exid;
-          const adj = srBtn.dataset.adj;
-          const delta = Number(srBtn.dataset.delta);
-          const st = rec.exState[exId];
-          if (adj === 'sets') {
-            const newSets = Math.min(6, Math.max(1, st.sets + delta));
-            if (newSets > st.done.length) {
-              while (st.done.length < newSets) st.done.push(false);
-            } else {
-              st.done = st.done.slice(0, newSets);
-            }
-            st.sets = newSets;
-          } else {
-            st.reps = Math.min(30, Math.max(4, st.reps + delta));
-          }
-          persist();
-          renderAll();
-          return;
-        }
-
-        const setBtn = e.target.closest('.set-btn');
-        if (setBtn) {
-          const exId = setBtn.dataset.exid;
-          const sIdx = Number(setBtn.dataset.setidx);
-          const st = rec.exState[exId];
-          const wasDone = st.done[sIdx];
-          st.done[sIdx] = !wasDone;
-          SoundFX.beep(st.done[sIdx] ? 640 : 400, 0.08);
-          if (st.done[sIdx]) {
-            startRestTimer(rec.restSec);
-          }
-          persist();
-          renderAll();
-        }
-      });
-
-      document.getElementById('sundayChecklistContainer').addEventListener('click', e => {
-        const btn = e.target.closest('[data-sunid]');
-        if (!btn) return;
-        const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
-        const id = btn.dataset.sunid;
-        rec.sundayChecks[id] = !rec.sundayChecks[id];
-        persist();
-        renderAll();
-      });
-
-      document.getElementById('btnPadStart').addEventListener('click', startPadTimer);
-      document.getElementById('btnPadPause').addEventListener('click', pausePadTimer);
-      document.getElementById('btnPadReset').addEventListener('click', resetPadTimer);
-
+      // 15. Sticky Bottom Rest & Tempo Buttons
       document.getElementById('btnRestStart').addEventListener('click', () => startRestTimer());
       document.getElementById('btnRestPause').addEventListener('click', pauseRestTimer);
       document.getElementById('btnRestReset').addEventListener('click', resetRestTimer);
@@ -4751,118 +4202,247 @@
       });
       document.getElementById('btnTempoPacer').addEventListener('click', toggleTempoPacer);
 
-      /* Multi-Angle Camera Switcher in Modal */
-      document.querySelectorAll('.angle-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          appState.viewMode = btn.dataset.viewmode;
-          persist();
-          syncAngleUI();
-        });
+      // 16. Modal Controls
+      document.getElementById('btnCloseModal').addEventListener('click', closeFormModal);
+      document.getElementById('formModalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'formModalBackdrop') closeFormModal();
       });
-
       document.getElementById('btnModalPlayPause').addEventListener('click', () => {
         modalRuntime.playing = !modalRuntime.playing;
         document.getElementById('btnModalPlayPause').textContent = modalRuntime.playing ? '⏸ Pause' : '▶ Play';
       });
-
+      document.getElementById('btnBigView').addEventListener('click', () => openBigView(false));
+      document.getElementById('bvClose').addEventListener('click', closeBigView);
+      document.getElementById('btnGuidedStart').addEventListener('click', startGuidedWorkout);
+      document.getElementById('bvNext').addEventListener('click', () => {
+        if (bigRuntime.guided && guided.i < guided.steps.length) { guidedMarkDone(guided.steps[guided.i]); guidedGo(guided.i + 1); }
+      });
+      document.getElementById('bvBack').addEventListener('click', () => {
+        if (!bigRuntime.guided) return;
+        if (guided.t > 3 && guided.i < guided.steps.length) guidedGo(guided.i); else guidedGo(guided.i - 1);
+      });
+      document.getElementById('bvRotate').addEventListener('click', () => {
+        document.getElementById('bigView').classList.toggle('rot');
+        updateBigLayout();
+      });
+      document.getElementById('bvPlay').addEventListener('click', () => {
+        bigRuntime.playing = !bigRuntime.playing;
+        document.getElementById('bvPlay').textContent = bigRuntime.playing ? '⏸ Pause' : '▶ Play';
+      });
+      document.getElementById('bvSound').addEventListener('click', () => {
+        bigRuntime.sound = !bigRuntime.sound;
+        const b = document.getElementById('bvSound');
+        b.textContent = bigRuntime.sound ? '🔊 Sound ON' : '🔇 Sound OFF';
+        b.classList.toggle('on', bigRuntime.sound);
+      });
       document.getElementById('btnModalSlowMo').addEventListener('click', () => {
         modalRuntime.slowMo = !modalRuntime.slowMo;
         document.getElementById('btnModalSlowMo').textContent = modalRuntime.slowMo ? '0.5x Slow-Mo: ON' : '0.5x Slow-Mo: Off';
       });
 
-      document.getElementById('btnCloseModal').addEventListener('click', () => {
-        modalRuntime.open = false;
-        document.getElementById('formModalBackdrop').classList.remove('open');
-      });
-
-      document.getElementById('formModalBackdrop').addEventListener('click', e => {
-        if (e.target.id === 'formModalBackdrop') {
-          modalRuntime.open = false;
-          document.getElementById('formModalBackdrop').classList.remove('open');
-        }
-      });
-
-      /* Big View & Guided Workout controls */
-      document.getElementById('btnGuidedStart').addEventListener('click', openGuidedWorkout);
-      document.getElementById('btnBigView').addEventListener('click', openBigView);
-      document.getElementById('bvClose').addEventListener('click', closeBigView);
-      document.getElementById('bvBack').addEventListener('click', () => { if (guided.active) guidedJump(guided.i - 1); });
-      document.getElementById('bvNext').addEventListener('click', () => {
-        if (!guided.active) return;
-        if (guided.i < guided.steps.length) guidedMarkDone(guided.steps[guided.i]);
-        guidedJump(guided.i + 1);
-      });
-      document.getElementById('bvPlay').addEventListener('click', () => {
-        if (guided.active) {
-          guided.playing = !guided.playing;
-          document.getElementById('bvPlay').textContent = guided.playing ? '⏸ Pause' : '▶ Play';
-        } else {
-          modalRuntime.playing = !modalRuntime.playing;
-          document.getElementById('bvPlay').textContent = modalRuntime.playing ? '⏸ Pause' : '▶ Play';
-        }
-      });
-      document.getElementById('bvAngle').addEventListener('click', () => {
-        cycleViewMode();
-        const label = appState.viewMode === 'split' ? 'Split (2 Angles)' : (appState.viewMode === 'side' ? 'Side Profile' : 'Front / Top View');
-        showToast('View: ' + label);
-      });
-      document.getElementById('bvSound').addEventListener('click', () => {
-        bv.sound = !bv.sound;
-        const b = document.getElementById('bvSound');
-        b.textContent = bv.sound ? '🔊 Sound' : '🔇 Muted';
-        b.classList.toggle('on', bv.sound);
-        if (bv.sound) SoundFX.beep(600, 0.08);
-      });
-      document.getElementById('bvRotate').addEventListener('click', () => {
-        bv.rotated = !bv.rotated;
-        const b = document.getElementById('bvRotate');
-        b.classList.toggle('on', bv.rotated);
-        applyBvLayout();
-      });
-
-      /* Install App prompt & fallback instructions */
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-      const dismissed = sessionStorage.getItem('atp_install_dismissed') === '1';
-      const banner = document.getElementById('installBanner');
-      if (!isStandalone && !dismissed) banner.classList.add('show');
-      document.addEventListener('install-ready', () => {
-        if (!isStandalone && !dismissed) banner.classList.add('show');
-      });
-      window.addEventListener('appinstalled', () => {
-        banner.classList.remove('show'); showToast('Installed! Launch from your home screen.');
-      });
-      document.getElementById('btnInstallDismiss').addEventListener('click', () => {
-        banner.classList.remove('show'); sessionStorage.setItem('atp_install_dismissed', '1');
-      });
-      document.getElementById('btnInstallApp').addEventListener('click', async () => {
-        if (window.__deferredInstall) {
-          window.__deferredInstall.prompt();
-          const res = await window.__deferredInstall.userChoice;
-          window.__deferredInstall = null;
-          if (res.outcome === 'accepted') banner.classList.remove('show');
+      // 17. Event Delegation for Dynamically Rendered Day Buttons & Exercise Controls
+      document.addEventListener('click', (e) => {
+        const dayBtn = e.target.closest('.day-btn');
+        if (dayBtn) {
+          appState.selectedDay = Number(dayBtn.dataset.day);
+          resetRestTimer();
+          resetPadTimer();
+          resetWarmTimer();
+          resetCoolTimer();
+          persist();
+          renderAll();
           return;
         }
-        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-        document.getElementById('installSteps').innerHTML = ios
-          ? '<ol><li>Tap the <b>Share</b> button (square with arrow) in Safari's bar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>'
-          : '<ol><li>Open your browser menu (<b>⋮</b> or <b>⋯</b>) in the corner.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm <b>Install</b>.</li></ol>';
-        document.getElementById('installHelp').classList.add('show');
+
+        const warmBtn = e.target.closest('[data-warm-id]');
+        if (warmBtn) {
+          const wId = warmBtn.dataset.warmId;
+          const wIdx = Number(warmBtn.dataset.warmIdx);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          rec.warmupDone[wId] = !rec.warmupDone[wId];
+          warmRuntime.stepIdx = wIdx;
+          warmRuntime.secondsLeft = WARMUP_STEPS[wIdx].sec;
+          persist();
+          updateWarmCoolUI();
+          return;
+        }
+
+        const coolBtn = e.target.closest('[data-cool-id]');
+        if (coolBtn) {
+          const cId = coolBtn.dataset.coolId;
+          const cIdx = Number(coolBtn.dataset.coolIdx);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          rec.cooldownDone[cId] = !rec.cooldownDone[cId];
+          coolRuntime.stepIdx = cIdx;
+          coolRuntime.secondsLeft = COOLDOWN_STEPS[cIdx].sec;
+          persist();
+          updateWarmCoolUI();
+          return;
+        }
+
+        const routineGuideBtn = e.target.closest('[data-guide-routine]');
+        if (routineGuideBtn) {
+          const kind = routineGuideBtn.dataset.guideRoutine;
+          const idx = Number(routineGuideBtn.dataset.routineIdx);
+          const list = kind === 'warm' ? WARMUP_STEPS : COOLDOWN_STEPS;
+          const st = list[idx];
+          if (st) {
+            openFormModal({ name: st.title, arch: st.arch, muscle: st.muscle, sec: st.sec, isRoutine: true }, null);
+          }
+          return;
+        }
+
+        const guideBtn = e.target.closest('[data-guide-ex]');
+        if (guideBtn) {
+          const exId = guideBtn.dataset.guideEx;
+          const list = WEEKS[appState.selectedWeek].workouts[appState.selectedDay] || [];
+          const exObj = list.find(item => item.id === exId);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          if (exObj && rec.exState[exId]) {
+            openFormModal(exObj, rec.exState[exId]);
+          }
+          return;
+        }
+
+        const wBtn = e.target.closest('.w-pill');
+        if (wBtn) {
+          const exId = wBtn.dataset.wEx;
+          const wVal = Number(wBtn.dataset.wval);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          if (rec.exState[exId]) {
+            rec.exState[exId].weight = wVal;
+            persist();
+            renderAll();
+            showToast(`Weight set to ${wVal} kg`);
+          }
+          return;
+        }
+
+        const srBtn = e.target.closest('.sr-btn');
+        if (srBtn) {
+          const exId = srBtn.dataset.exid;
+          const field = srBtn.dataset.adj;
+          const delta = Number(srBtn.dataset.delta);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          const st = rec.exState[exId];
+          if (st) {
+            if (field === 'sets') {
+              st.sets = Math.min(5, Math.max(2, st.sets + delta));
+            } else if (field === 'reps') {
+              st.reps = Math.min(24, Math.max(6, st.reps + delta));
+            }
+            persist();
+            renderAll();
+          }
+          return;
+        }
+
+        const setBtn = e.target.closest('.set-btn[data-exid]');
+        if (setBtn) {
+          const exId = setBtn.dataset.exid;
+          const idx = Number(setBtn.dataset.setidx);
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          const st = rec.exState[exId];
+          if (st) {
+            const wasDone = Boolean(st.done[idx]);
+            st.done[idx] = !wasDone;
+            persist();
+            renderAll();
+            if (!wasDone) {
+              SoundFX.beep(640, 0.08);
+              startRestTimer(rec.restSec);
+            }
+          }
+          return;
+        }
+
+        const sunBtn = e.target.closest('[data-sun-id]');
+        if (sunBtn) {
+          const sId = sunBtn.dataset.sunId;
+          const rec = getDayRecord(appState.selectedWeek, appState.selectedDay);
+          rec.sundayChecks[sId] = !rec.sundayChecks[sId];
+          persist();
+          renderAll();
+        }
       });
-      document.getElementById('btnInstallHelpClose').addEventListener('click', () => {
-        document.getElementById('installHelp').classList.remove('show');
-      });
-      document.getElementById('installHelp').addEventListener('click', e => {
-        if (e.target.id === 'installHelp') document.getElementById('installHelp').classList.remove('show');
-      });
+
+      renderAll();
+      requestAnimationFrame(animationTick);
     }
 
-    /* ==========================================================================
-       9. BOOTSTRAP
-       ========================================================================== */
-    bindEvents();
-    resetRestTimer();
-    renderAll();
-    requestAnimationFrame(animationLoop);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  
+    /* ===== Install App button ===== */
+    (function () {
+      var banner = document.getElementById('installBanner');
+      var btn = document.getElementById('btnInstallApp');
+      var sheet = document.getElementById('installHelp');
+      var steps = document.getElementById('installSteps');
+      var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      var ua = navigator.userAgent || '';
+      var isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var dismissed = false;
+      try { dismissed = sessionStorage.getItem('atpInstallDismissed') === '1'; } catch (e) {}
+
+      function show() { if (!standalone && !dismissed) banner.classList.add('show'); }
+      if (!standalone) show();
+      document.addEventListener('install-ready', show);
+
+      window.addEventListener('appinstalled', function () {
+        window.__deferredInstall = null; banner.classList.remove('show');
+        if (typeof showToast === 'function') showToast('App installed ✓');
+      });
+
+      function help() {
+        steps.innerHTML = isIOS
+          ? '<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li></ol>'
+          : '<ol><li>Open this page in <b>Chrome</b> (not inside another app).</li><li>Tap the <b>⋮ menu</b> at the top right.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>';
+        sheet.classList.add('show');
+      }
+
+      btn.addEventListener('click', function () {
+        var p = window.__deferredInstall;
+        if (p) {
+          p.prompt();
+          p.userChoice.then(function () { window.__deferredInstall = null; banner.classList.remove('show'); });
+        } else { help(); }
+      });
+      document.getElementById('btnInstallDismiss').addEventListener('click', function () {
+        banner.classList.remove('show'); dismissed = true;
+        try { sessionStorage.setItem('atpInstallDismissed', '1'); } catch (e) {}
+      });
+      document.getElementById('btnInstallHelpClose').addEventListener('click', function () { sheet.classList.remove('show'); });
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.classList.remove('show'); });
+    })();
   </script>
+
+<script>
+(function () {
+  const root = document.documentElement;
+  const button = document.getElementById('btnThemeToggle');
+  const icon = document.getElementById('themeIcon');
+  const label = document.getElementById('themeText');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  let theme = 'light';
+  try { theme = localStorage.getItem('atpTheme') || 'light'; } catch (e) {}
+  function applyTheme(nextTheme) {
+    theme = nextTheme === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', theme);
+    const dark = theme === 'dark';
+    icon.textContent = dark ? '☀️' : '🌙';
+    label.textContent = dark ? 'Light' : 'Dark';
+    button.setAttribute('aria-pressed', String(dark));
+    button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    if (meta) meta.setAttribute('content', dark ? '#0b1220' : '#0f766e');
+    try { localStorage.setItem('atpTheme', theme); } catch (e) {}
+  }
+  applyTheme(theme);
+  button.addEventListener('click', function () { applyTheme(theme === 'dark' ? 'light' : 'dark'); });
+})();
+</script>
 </body>
 </html>

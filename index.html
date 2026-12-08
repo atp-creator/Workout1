@@ -1350,7 +1350,69 @@
     .install-help h3 { margin:0 0 8px; font-size:16px; }
     .install-help ol { margin:0 0 12px; padding-left:20px; color:var(--text-muted); font-size:13.5px; }
     .install-help li { margin-bottom:6px; }
-      /* Big View (distance watching) */
+      /* Multi-Angle View Switcher & Detail Overlays */
+    .angle-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .angle-btn {
+      min-height: 36px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .angle-btn.active {
+      background: #0f766e;
+      border-color: #14b8a6;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(20, 184, 166, 0.35);
+    }
+    .bv-angle-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .bv-angle-btn {
+      min-height: 44px;
+      padding: 0 6px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .bv-angle-btn.active {
+      background: #0f766e;
+      border-color: #14b8a6;
+      color: #ffffff;
+    }
+    .anim-detail-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      padding: 0 4px;
+    }
+    .anim-detail-badge {
+      color: #fbbf24;
+      font-weight: 800;
+    }
+
+    /* Big View (distance watching) */
     .big-view { display:none; position:fixed; inset:0; z-index:90; background:#020617; color:#f8fafc;
       flex-direction:column; padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px)); }
     .big-view.open { display:flex; }
@@ -1931,8 +1993,18 @@
           <span class="phase-pill" id="modalPhaseLabel">Lower (3s)</span>
           <span style="color: #94a3b8; font-weight: 700;">Lower 3s → Hold 1s → Lift 1s</span>
         </div>
+        <div class="angle-tabs" id="modalAngleTabs" role="group" aria-label="Camera View Angle">
+          <button type="button" class="angle-btn active" data-angle="side">📐 Side</button>
+          <button type="button" class="angle-btn" data-angle="front">🧍 Front</button>
+          <button type="button" class="angle-btn" data-angle="top">🦅 Top</button>
+          <button type="button" class="angle-btn" data-angle="split">⊞ Multi-Angle</button>
+        </div>
         <div class="anim-canvas-box">
           <svg id="modalSvgCanvas" viewBox="0 0 180 140" style="width:100%;height:100%;display:block;"></svg>
+        </div>
+        <div class="anim-detail-bar">
+          <span id="modalAngleDesc">Side Profile: Spine alignment, hinge &amp; depth</span>
+          <span class="anim-detail-badge" id="modalJointAngle">Joint: 90°</span>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
           <button type="button" id="btnModalPlayPause" class="btn-primary">⏸ Pause</button>
@@ -1965,6 +2037,12 @@
       <div class="bv-sidebadge" id="bvSideBadge"></div>
       <div class="bv-phase" id="bvPhase">LOWER</div>
       <div class="bv-count" id="bvCount">3</div>
+    </div>
+    <div class="bv-angle-bar" id="bvAngleTabs" role="group" aria-label="Big View Camera Angle">
+      <button type="button" class="bv-angle-btn active" data-bv-angle="side">📐 Side</button>
+      <button type="button" class="bv-angle-btn" data-bv-angle="front">🧍 Front</button>
+      <button type="button" class="bv-angle-btn" data-bv-angle="top">🦅 Top</button>
+      <button type="button" class="bv-angle-btn" data-bv-angle="split">⊞ All Angles</button>
     </div>
     <div class="bv-ctrls">
       <button type="button" id="bvBack">⏮ Back</button>
@@ -3321,7 +3399,57 @@
       return { side, text: sd.text(side) };
     }
 
-    function buildSvgPose(arch, alpha, isModal, big, side) {
+    const ANGLE_META = {
+      side:  'Side Profile: Spine alignment, hinge & depth',
+      front: 'Front View: Stance width, symmetry & elbow/knee tracking',
+      top:   'Top-Down View: Elbow flare angle, bar path & torso rotation',
+      split: 'Multi-Angle: Simultaneous Side + Front + Top-Down views'
+    };
+
+    // Exercise-specific biomechanical depth (Z-axis in SVG units from center X=90) and front/top posture profiles
+    const ANGLE_PROFILES = {
+      floor_press:     { mode: 'supine',    stanceW: 16, shW: 16, elFlare: 26, haW: 16, pathArc: true },
+      floor_fly:       { mode: 'supine',    stanceW: 16, shW: 16, elFlare: 44, haW: 48, pathArc: true },
+      weighted_crunch: { mode: 'supine',    stanceW: 15, shW: 15, elFlare: 12, haW: 6,  pathArc: false },
+      russian_twist:   { mode: 'seated',    stanceW: 14, shW: 15, elFlare: 18, haW: 24, twist: true },
+      hollow_hold:     { mode: 'supine',    stanceW: 8,  shW: 14, elFlare: 12, haW: 12, pathArc: false },
+      glute_bridge:    { mode: 'supine',    stanceW: 15, shW: 15, elFlare: 18, haW: 12, pathArc: false },
+      dead_bug:        { mode: 'supine',    stanceW: 14, shW: 15, elFlare: 10, haW: 8,  pathArc: false },
+      plank:           { mode: 'prone',     stanceW: 12, shW: 15, elFlare: 15, haW: 15, pathArc: false },
+      wu_pushup:       { mode: 'prone',     stanceW: 12, shW: 16, elFlare: 28, haW: 22, pathArc: false },
+      wu_catcow:       { mode: 'quad',      stanceW: 14, shW: 15, elFlare: 15, haW: 15, pathArc: false },
+      one_arm_row:     { mode: 'hinge_1',   stanceW: 16, shW: 16, elFlare: 18, haW: 16, uni: true },
+      bent_row:        { mode: 'hinge_2',   stanceW: 15, shW: 16, elFlare: 20, haW: 17, pathArc: false },
+      reverse_fly:     { mode: 'hinge_2',   stanceW: 15, shW: 16, elFlare: 46, haW: 52, pathArc: true },
+      rdl:             { mode: 'hinge_2',   stanceW: 14, shW: 16, elFlare: 16, haW: 14, pathArc: false },
+      cd_hamstring:    { mode: 'split_st',  stanceW: 14, shW: 15, elFlare: 16, haW: 14, pathArc: false },
+      overhead_press:  { mode: 'stand',     stanceW: 15, shW: 16, elFlare: 26, haW: 18, pathArc: true },
+      lateral_raise:   { mode: 'stand',     stanceW: 15, shW: 16, elFlare: 48, haW: 54, pathArc: true },
+      bicep_curl:      { mode: 'stand',     stanceW: 14, shW: 16, elFlare: 17, haW: 18, pathArc: true },
+      hammer_curl:     { mode: 'stand',     stanceW: 14, shW: 16, elFlare: 17, haW: 18, pathArc: true },
+      french_press:    { mode: 'stand',     stanceW: 14, shW: 16, elFlare: 11, haW: 6,  pathArc: true },
+      squat:           { mode: 'stand',     stanceW: 20, shW: 16, elFlare: 14, haW: 10, kneeOut: 4 },
+      lunge:           { mode: 'split_st',  stanceW: 14, shW: 16, elFlare: 18, haW: 18, pathArc: false },
+      split_squat:     { mode: 'split_st',  stanceW: 15, shW: 16, elFlare: 18, haW: 18, pathArc: false },
+      calf_raise:      { mode: 'stand',     stanceW: 13, shW: 16, elFlare: 18, haW: 18, pathArc: false },
+      wu_march:        { mode: 'stand',     stanceW: 14, shW: 16, elFlare: 20, haW: 20, pathArc: false },
+      wu_circles:      { mode: 'stand',     stanceW: 15, shW: 16, elFlare: 44, haW: 52, pathArc: true },
+      wu_squat_hinge:  { mode: 'stand',     stanceW: 19, shW: 16, elFlare: 18, haW: 16, kneeOut: 3 },
+      cd_walk:         { mode: 'stand',     stanceW: 13, shW: 16, elFlare: 19, haW: 19, pathArc: false },
+      cd_chest:        { mode: 'stand',     stanceW: 15, shW: 16, elFlare: 36, haW: 42, pathArc: false }
+    };
+
+    function calcJointAngleDeg(a, b, c) {
+      if (!a || !b || !c) return 90;
+      const v1x = a[0] - b[0], v1y = a[1] - b[1];
+      const v2x = c[0] - b[0], v2y = c[1] - b[1];
+      const d1 = Math.hypot(v1x, v1y), d2 = Math.hypot(v2x, v2y);
+      if (d1 < 0.01 || d2 < 0.01) return 90;
+      const cos = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (d1 * d2)));
+      return Math.round((Math.acos(cos) * 180) / Math.PI);
+    }
+
+    function getPosePoints(arch, alpha) {
       const spec = POSES[arch] || POSES.floor_press;
       const e = alpha < 0.5 ? 2 * alpha * alpha : 1 - Math.pow(-2 * alpha + 2, 2) / 2;
       const p = {};
@@ -3332,7 +3460,21 @@
           p[k] = spec.top[k];
         }
       }
+      return { spec, e, p };
+    }
 
+    function drawMiniDb(x, y, rotDeg, scale) {
+      const s = scale || 1;
+      return `<g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${rotDeg || 0}) scale(${s})">
+        <rect x="-11" y="-3" width="22" height="6" rx="2" fill="#94a3b8"/>
+        <rect x="-13" y="-6.5" width="5.5" height="13" rx="1.8" fill="#f59e0b"/>
+        <rect x="7.5" y="-6.5" width="5.5" height="13" rx="1.8" fill="#f59e0b"/>
+      </g>`;
+    }
+
+    // Renders the side view (original lateral view + motion trajectory arc + joint angle arc)
+    function renderSideView(arch, alpha, isModal, big, side) {
+      const { spec, p } = getPosePoints(arch, alpha);
       const strokeMain = isModal ? '#f8fafc' : '#0f172a';
       const strokeBack = isModal ? '#64748b' : '#94a3b8';
       const propColor = isModal ? '#334155' : '#cbd5e1';
@@ -3358,6 +3500,18 @@
                    <rect x="24" y="94" width="34" height="34" rx="4" fill="none" stroke="${propColor}" stroke-width="3.5"/>`;
       }
 
+      // Motion trajectory guide line (shown in modal/big view for clarity)
+      let guideTrail = '';
+      if (isModal) {
+        const trackKey = p.noDb ? (spec.hl === 'kn' ? 'kn' : 'head') : 'ha';
+        const tA = spec.top[trackKey], tB = spec.bottom[trackKey];
+        if (tA && tB && Math.hypot(tA[0] - tB[0], tA[1] - tB[1]) > 5) {
+          guideTrail = `<line x1="${tA[0]}" y1="${tA[1]}" x2="${tB[0]}" y2="${tB[1]}" stroke="#14b8a6" stroke-width="2" stroke-dasharray="3 3" opacity="0.65"/>
+                        <circle cx="${tA[0]}" cy="${tA[1]}" r="2.5" fill="#5eead4" opacity="0.7"/>
+                        <circle cx="${tB[0]}" cy="${tB[1]}" r="2.5" fill="#fbbf24" opacity="0.7"/>`;
+        }
+      }
+
       let backLeg = '';
       if (p.bKn && p.bAn) {
         backLeg = `<polyline points="${p.hip[0]},${p.hip[1]} ${p.bKn[0]},${p.bKn[1]} ${p.bAn[0]},${p.bAn[1]}"
@@ -3373,17 +3527,11 @@
       const highlight = `<circle cx="${hl[0]}" cy="${hl[1]}" r="12" fill="#14b8a6" fill-opacity="0.28"/>
                          <circle cx="${hl[0]}" cy="${hl[1]}" r="5" fill="#0f766e"/>`;
 
-      let dbProp = '';
-      if (!p.noDb) {
-        dbProp = `<g transform="translate(${p.ha[0]}, ${p.ha[1]}) rotate(${p.ang || 0})">
-                    <rect x="-11" y="-3" width="22" height="6" rx="2" fill="#94a3b8"/>
-                    <rect x="-13" y="-6.5" width="5.5" height="13" rx="1.8" fill="#f59e0b"/>
-                    <rect x="7.5" y="-6.5" width="5.5" height="13" rx="1.8" fill="#f59e0b"/>
-                  </g>`;
-      }
+      const dbProp = p.noDb ? '' : drawMiniDb(p.ha[0], p.ha[1], p.ang || 0, 1);
 
       const bodyMarkup = `
         ${propSvg}
+        ${guideTrail}
         ${backLeg}
         ${supportArm}
         ${highlight}
@@ -3396,13 +3544,264 @@
       return wrapSide(bodyMarkup, side, p, arch);
     }
 
+    // Renders Anterior/Coronal Front View (X = lateral left/right width, Y = vertical elevation)
+    function renderFrontView(arch, alpha, isModal, big, side) {
+      const { spec, e, p } = getPosePoints(arch, alpha);
+      const prof = ANGLE_PROFILES[arch] || ANGLE_PROFILES.stand;
+      const strokeMain = isModal ? '#f8fafc' : '#0f172a';
+      const strokeRight = '#38bdf8'; // Right limb cue
+      const strokeLeft = '#f472b6';  // Left limb cue
+      const propColor = isModal ? '#334155' : '#cbd5e1';
+      const sw = big ? 7 : 5;
+      const cx = 90;
+
+      // Center alignment plumb line for symmetry check
+      let bg = `<line x1="${cx}" y1="10" x2="${cx}" y2="128" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+
+      if (prof.mode === 'supine') {
+        // Head-on view along the mat (feet/knees in foreground, torso & pressing arms rising vertically)
+        bg += `<rect x="36" y="114" width="108" height="6" rx="3" fill="${propColor}"/>`;
+        const shY = 96 - (spec.top.sh[1] - p.sh[1]) * 0.9;
+        const headY = shY - 12;
+        const hipY = 104 - (spec.top.hip[1] - p.hip[1]) * 0.8;
+        const knY = 82, anY = 112;
+        const stW = prof.stanceW;
+        const shW = prof.shW;
+
+        // Lateral arm spread interpolates between top (locked out) and bottom (flared)
+        const elLat = lerp(shW + 2, prof.elFlare, e);
+        const haLat = lerp(prof.haW * 0.75, prof.haW, e);
+        const elY = shY - (p.sh[1] - p.el[1]) * 0.95;
+        const haY = shY - (p.sh[1] - p.ha[1]) * 0.95;
+
+        const rCol = side === 'L' ? '#64748b' : strokeRight;
+        const lCol = side === 'R' ? '#64748b' : strokeLeft;
+
+        // Legs (bent knees in front)
+        bg += `<polyline points="${cx - 10},${hipY} ${cx - stW},${knY} ${cx - stW},${anY}" fill="none" stroke="#94a3b8" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+               <polyline points="${cx + 10},${hipY} ${cx + stW},${knY} ${cx + stW},${anY}" fill="none" stroke="#94a3b8" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        // Torso & shoulders
+        bg += `<rect x="${cx - shW}" y="${shY}" width="${shW * 2}" height="${Math.max(8, hipY - shY)}" rx="5" fill="#1e293b" stroke="${strokeMain}" stroke-width="2.5"/>
+               <circle cx="${cx}" cy="${headY}" r="8.5" fill="${strokeMain}"/>`;
+        // Right & Left pressing arms
+        bg += `<polyline points="${cx - shW},${shY + 2} ${cx - elLat},${elY} ${cx - haLat},${haY}" fill="none" stroke="${rCol}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+               <polyline points="${cx + shW},${shY + 2} ${cx + elLat},${elY} ${cx + haLat},${haY}" fill="none" stroke="${lCol}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if (!p.noDb) {
+          bg += drawMiniDb(cx - haLat, haY, 0, 0.92) + drawMiniDb(cx + haLat, haY, 0, 0.92);
+        }
+        return bg;
+      }
+
+      if (prof.mode === 'prone' || prof.mode === 'quad') {
+        bg += `<rect x="34" y="114" width="112" height="6" rx="3" fill="${propColor}"/>`;
+        const shY = p.sh[1];
+        const shW = prof.shW;
+        const elLat = lerp(shW + 2, prof.elFlare, e);
+        const haLat = prof.haW;
+        const elY = p.el[1];
+        const haY = p.ha[1];
+        bg += `<line x1="${cx - shW}" y1="${shY}" x2="${cx + shW}" y2="${shY}" stroke="${strokeMain}" stroke-width="${sw + 1}" stroke-linecap="round"/>
+               <polyline points="${cx - shW},${shY} ${cx - elLat},${elY} ${cx - haLat},${haY}" fill="none" stroke="${strokeRight}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+               <polyline points="${cx + shW},${shY} ${cx + elLat},${elY} ${cx + haLat},${haY}" fill="none" stroke="${strokeLeft}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+               <circle cx="${cx}" cy="${p.head[1] - 4}" r="9" fill="${strokeMain}"/>`;
+        return bg;
+      }
+
+      if (prof.mode === 'seated') {
+        // Russian twist front view: torso stays centered while dumbbell sweeps across midline left <-> right
+        bg += `<rect x="34" y="114" width="112" height="6" rx="3" fill="${propColor}"/>`;
+        const sweep = lerp(34, -34, e);
+        bg += `<polyline points="${cx - 10},106 ${cx - 16},84 ${cx - 12},108" fill="none" stroke="#94a3b8" stroke-width="${sw}" stroke-linecap="round"/>
+               <polyline points="${cx + 10},106 ${cx + 16},84 ${cx + 12},108" fill="none" stroke="#94a3b8" stroke-width="${sw}" stroke-linecap="round"/>
+               <line x1="${cx}" y1="74" x2="${cx}" y2="106" stroke="${strokeMain}" stroke-width="${sw + 1.5}" stroke-linecap="round"/>
+               <line x1="${cx - 15}" y1="76" x2="${cx + 15}" y2="76" stroke="${strokeMain}" stroke-width="${sw}" stroke-linecap="round"/>
+               <circle cx="${cx}" cy="60" r="8.5" fill="${strokeMain}"/>
+               <polyline points="${cx - 15},76 ${cx + sweep * 0.65},88 ${cx + sweep},92" fill="none" stroke="${strokeRight}" stroke-width="${sw - 0.5}" stroke-linecap="round"/>
+               <polyline points="${cx + 15},76 ${cx + sweep * 0.85},88 ${cx + sweep},92" fill="none" stroke="${strokeLeft}" stroke-width="${sw - 0.5}" stroke-linecap="round"/>
+               ${drawMiniDb(cx + sweep, 92, 0, 0.95)}`;
+        return bg;
+      }
+
+      // Standing / Hinge / Split-Stance Front View
+      bg += `<line x1="20" y1="128" x2="160" y2="128" stroke="${propColor}" stroke-width="3" stroke-linecap="round"/>`;
+      if (spec.prop === 'wall') {
+        bg += `<rect x="136" y="16" width="7" height="112" rx="2" fill="${propColor}"/>`;
+      }
+      const shW = prof.shW;
+      const stW = prof.stanceW;
+      const kneeOut = (prof.kneeOut || 0) * e;
+      const headY = p.head[1];
+      const shY = p.sh[1];
+      const hipY = p.hip[1];
+      const knY = p.kn[1];
+      const anY = p.an[1];
+
+      // Lateral arm flare based on exercise profile
+      const elLat = lerp(shW + 2, prof.elFlare, e);
+      const haLat = lerp(prof.haW * 0.85, prof.haW, e);
+      const elY = p.el[1];
+      const haY = p.ha[1];
+
+      const rActive = side !== 'L';
+      const lActive = side !== 'R';
+      const rCol = rActive ? strokeRight : '#64748b';
+      const lCol = lActive ? strokeLeft : '#64748b';
+
+      // Legs
+      bg += `<polyline points="${cx - 9},${hipY} ${cx - stW - kneeOut},${knY} ${cx - stW},${anY}" fill="none" stroke="${rCol}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+             <polyline points="${cx + 9},${hipY} ${cx + stW + kneeOut},${knY} ${cx + stW},${anY}" fill="none" stroke="${lCol}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+      // Torso & Shoulder Girdle
+      bg += `<line x1="${cx - 9}" y1="${hipY}" x2="${cx + 9}" y2="${hipY}" stroke="${strokeMain}" stroke-width="${sw}" stroke-linecap="round"/>
+             <line x1="${cx}" y1="${shY}" x2="${cx}" y2="${hipY}" stroke="${strokeMain}" stroke-width="${sw + 1.5}" stroke-linecap="round"/>
+             <line x1="${cx - shW}" y1="${shY}" x2="${cx + shW}" y2="${shY}" stroke="${strokeMain}" stroke-width="${sw}" stroke-linecap="round"/>
+             <circle cx="${cx}" cy="${headY}" r="8.5" fill="${strokeMain}"/>`;
+
+      // Arms (handle unilateral vs bilateral)
+      if (prof.uni) {
+        const activeSide = side === 'L' ? 1 : -1;
+        const supSide = -activeSide;
+        bg += `<line x1="${cx + supSide * shW}" y1="${shY}" x2="${cx + supSide * (shW + 4)}" y2="${hipY + 12}" stroke="#64748b" stroke-width="${sw - 1}" stroke-linecap="round"/>
+               <polyline points="${cx + activeSide * shW},${shY} ${cx + activeSide * elLat},${elY} ${cx + activeSide * haLat},${haY}" fill="none" stroke="${activeSide < 0 ? strokeRight : strokeLeft}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if (!p.noDb) bg += drawMiniDb(cx + activeSide * haLat, haY, 0, 0.92);
+      } else {
+        const singleCenter = ['squat', 'french_press', 'glute_bridge'].includes(arch) && haLat <= 11;
+        const rHaX = singleCenter ? cx - 4 : cx - haLat;
+        const lHaX = singleCenter ? cx + 4 : cx + haLat;
+        bg += `<polyline points="${cx - shW},${shY} ${cx - elLat},${elY} ${rHaX},${haY}" fill="none" stroke="${rCol}" stroke-width="${sw - 0.5}" stroke-linecap="round" stroke-linejoin="round"/>
+               <polyline points="${cx + shW},${shY} ${cx + elLat},${elY} ${lHaX},${haY}" fill="none" stroke="${lCol}" stroke-width="${sw - 0.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if (!p.noDb) {
+          if (singleCenter) bg += drawMiniDb(cx, haY, 0, 0.95);
+          else bg += drawMiniDb(rHaX, haY, 0, 0.9) + drawMiniDb(lHaX, haY, 0, 0.9);
+        }
+      }
+      return bg;
+    }
+
+    // Renders Top-Down Overhead Bird's-Eye View (X = forward/back axis, Y = lateral left/right axis)
+    function renderTopView(arch, alpha, isModal, big, side) {
+      const { spec, e, p } = getPosePoints(arch, alpha);
+      const prof = ANGLE_PROFILES[arch] || ANGLE_PROFILES.stand;
+      const strokeMain = isModal ? '#f8fafc' : '#0f172a';
+      const strokeRight = '#38bdf8';
+      const strokeLeft = '#f472b6';
+      const propColor = isModal ? '#334155' : '#cbd5e1';
+      const cy = 70;
+
+      // Overhead alignment grid
+      let bg = `<line x1="14" y1="${cy}" x2="166" y2="${cy}" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="90" y1="10" x2="90" y2="130" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+
+      if (spec.prop === 'mat' || spec.prop === 'pad') {
+        bg += `<rect x="22" y="34" width="136" height="72" rx="8" fill="none" stroke="${propColor}" stroke-width="2" stroke-dasharray="4 3"/>`;
+      }
+
+      // Project side X coordinates into top-down X, and lateral depth into Y
+      const headX = p.head[0];
+      const shX = p.sh[0];
+      const hipX = p.hip[0];
+      const elX = p.el[0];
+      const haX = p.ha[0];
+      const shW = prof.shW + 2;
+      const elLat = lerp(shW + 2, prof.elFlare + 4, e);
+      const haLat = lerp(prof.haW * 0.85, prof.haW + 2, e);
+
+      // Torso rotation for Russian twist
+      const twistDeg = prof.twist ? lerp(28, -28, e) : 0;
+
+      // Feet / knees footprint
+      const footX = prof.mode === 'supine' || prof.mode === 'prone' ? p.an[0] : (p.an[0] + 6);
+      bg += `<ellipse cx="${footX}" cy="${cy - prof.stanceW}" rx="9" ry="4.5" fill="#475569"/>
+             <ellipse cx="${footX}" cy="${cy + prof.stanceW}" rx="9" ry="4.5" fill="#475569"/>`;
+
+      // Torso capsule from shoulder to hip
+      const minX = Math.min(shX, hipX) - 6;
+      const maxX = Math.max(shX, hipX) + 6;
+      bg += `<rect x="${minX}" y="${cy - shW}" width="${Math.max(14, maxX - minX)}" height="${shW * 2}" rx="8" fill="#1e293b" stroke="${strokeMain}" stroke-width="2.5"/>`;
+
+      // Rotating shoulder + arm assembly (shows exact 45° elbow tuck vs 90° flare!)
+      let armsGroup = `<line x1="${shX}" y1="${cy - shW}" x2="${shX}" y2="${cy + shW}" stroke="${strokeMain}" stroke-width="5" stroke-linecap="round"/>`;
+      if (prof.uni) {
+        const dir = side === 'L' ? 1 : -1;
+        const col = dir < 0 ? strokeRight : strokeLeft;
+        armsGroup += `<polyline points="${shX},${cy + dir * shW} ${elX},${cy + dir * elLat} ${haX},${cy + dir * haLat}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if (!p.noDb) armsGroup += drawMiniDb(haX, cy + dir * haLat, 90, 0.9);
+      } else {
+        armsGroup += `<polyline points="${shX},${cy - shW} ${elX},${cy - elLat} ${haX},${cy - haLat}" fill="none" stroke="${strokeRight}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <polyline points="${shX},${cy + shW} ${elX},${cy + elLat} ${haX},${cy + haLat}" fill="none" stroke="${strokeLeft}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if (!p.noDb) {
+          armsGroup += drawMiniDb(haX, cy - haLat, 90, 0.88) + drawMiniDb(haX, cy + haLat, 90, 0.88);
+        }
+      }
+
+      // Head circle on top
+      armsGroup += `<circle cx="${headX}" cy="${cy}" r="9.5" fill="${strokeMain}" stroke="#020617" stroke-width="1.5"/>`;
+
+      if (twistDeg !== 0) {
+        bg += `<g transform="rotate(${twistDeg}, ${shX}, ${cy})">${armsGroup}</g>`;
+      } else {
+        bg += armsGroup;
+      }
+
+      // Legend pill inside top view: Cyan = R, Pink = L
+      bg += `<text x="20" y="20" font-size="8.5" font-weight="800" fill="#38bdf8" font-family="Arial,sans-serif">● RIGHT</text>
+             <text x="64" y="20" font-size="8.5" font-weight="800" fill="#f472b6" font-family="Arial,sans-serif">● LEFT</text>`;
+      return bg;
+    }
+
+    // Renders simultaneous 3-angle split canvas (Side left, Front top-right, Top-Down bottom-right)
+    function renderSplitView(arch, alpha, isModal, big, side) {
+      const sideSvg = renderSideView(arch, alpha, isModal, false, side);
+      const frontSvg = renderFrontView(arch, alpha, isModal, false, side);
+      const topSvg = renderTopView(arch, alpha, isModal, false, side);
+      return `
+        <g transform="translate(2, 4) scale(0.56, 0.92)">
+          <rect x="0" y="0" width="180" height="140" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+          ${sideSvg}
+          <text x="10" y="16" font-size="11" font-weight="900" fill="#5eead4" font-family="Arial,sans-serif">SIDE</text>
+        </g>
+        <g transform="translate(105, 4) scale(0.41, 0.45)">
+          <rect x="0" y="0" width="180" height="140" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="2.5"/>
+          ${frontSvg}
+          <text x="10" y="18" font-size="13" font-weight="900" fill="#38bdf8" font-family="Arial,sans-serif">FRONT</text>
+        </g>
+        <g transform="translate(105, 71) scale(0.41, 0.45)">
+          <rect x="0" y="0" width="180" height="140" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="2.5"/>
+          ${topSvg}
+          <text x="10" y="18" font-size="13" font-weight="900" fill="#fbbf24" font-family="Arial,sans-serif">TOP</text>
+        </g>
+      `;
+    }
+
+    function buildSvgPose(arch, alpha, isModal, big, side, angle) {
+      const viewAngle = angle || 'side';
+      if (viewAngle === 'front') return renderFrontView(arch, alpha, isModal, big, side);
+      if (viewAngle === 'top')   return renderTopView(arch, alpha, isModal, big, side);
+      if (viewAngle === 'split') return renderSplitView(arch, alpha, isModal, big, side);
+      return renderSideView(arch, alpha, isModal, big, side);
+    }
+
     let modalRuntime = {
       open: false,
       arch: 'floor_press',
       playing: true,
       slowMo: false,
-      simSec: 0
+      simSec: 0,
+      angle: 'side'
     };
+
+    function syncAngleUI(angle) {
+      modalRuntime.angle = angle;
+      bigRuntime.angle = angle;
+      document.querySelectorAll('#modalAngleTabs .angle-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.angle === angle);
+      });
+      document.querySelectorAll('#bvAngleTabs .bv-angle-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.bvAngle === angle);
+      });
+      const descEl = document.getElementById('modalAngleDesc');
+      if (descEl) descEl.textContent = ANGLE_META[angle] || ANGLE_META.side;
+    }
 
     function openFormModal(exObj, exSt) {
       modalRuntime.open = true;
@@ -3570,7 +3969,7 @@
         side, sideText: side ? sd.text(side) : '', tone: phase, phaseKey: guided.i + '_' + (side || '') + '_' + Math.floor(rt / 5) + '_' + phase };
     }
 
-    const bigRuntime = { open: false, playing: true, slowMo: false, sound: true, simSec: 0, arch: 'floor_press', lastPhase: -1, lock: null };
+    const bigRuntime = { open: false, playing: true, slowMo: false, sound: true, simSec: 0, arch: 'floor_press', angle: 'side', lastPhase: -1, lock: null };
 
     async function openBigView(isGuided) {
       bigRuntime.guided = isGuided === true;
@@ -3650,7 +4049,14 @@
 
         const mps = previewSide(modalRuntime.arch, modalRuntime.name, modalRuntime.simSec);
         document.getElementById('modalPhaseLabel').textContent = phaseTxt + (mps.side ? ' • ' + mps.text : '');
-        document.getElementById('modalSvgCanvas').innerHTML = buildSvgPose(modalRuntime.arch, mAlpha, true, false, mps.side);
+        document.getElementById('modalSvgCanvas').innerHTML = buildSvgPose(modalRuntime.arch, mAlpha, true, false, mps.side, modalRuntime.angle);
+        const { spec: mSpec, p: mP } = getPosePoints(modalRuntime.arch, mAlpha);
+        const jAng = mSpec.hl === 'kn' ? calcJointAngleDeg(mP.hip, mP.kn, mP.an)
+                   : mSpec.hl === 'hip' ? calcJointAngleDeg(mP.sh, mP.hip, mP.kn)
+                   : calcJointAngleDeg(mP.sh, mP.el, mP.ha);
+        const jLbl = mSpec.hl === 'kn' ? 'Knee' : (mSpec.hl === 'hip' ? 'Hip' : 'Elbow');
+        const jEl = document.getElementById('modalJointAngle');
+        if (jEl) jEl.textContent = `${jLbl}: ${jAng}°`;
       }
 
       if (bigRuntime.open && bigRuntime.guided) {
@@ -3665,7 +4071,7 @@
         phEl.textContent = f.phase;
         phEl.className = 'bv-phase ' + f.cls;
         document.getElementById('bvCount').textContent = f.count;
-        document.getElementById('bvSvg').innerHTML = buildSvgPose(f.arch, f.alpha, true, true, f.side);
+        document.getElementById('bvSvg').innerHTML = buildSvgPose(f.arch, f.alpha, true, true, f.side, bigRuntime.angle);
         const sb = document.getElementById('bvSideBadge');
         sb.textContent = f.side ? (f.side === 'R' ? '▶ ' : '◀ ') + f.sideText : '';
         sb.className = 'bv-sidebadge ' + (f.side || '');
@@ -3693,7 +4099,7 @@
         document.getElementById('bvCount').textContent = Math.max(1, Math.ceil(left));
         document.getElementById('bvRep').textContent = 'Rep ' + (Math.floor(bigRuntime.simSec / 5) + 1);
         const ps = previewSide(bigRuntime.arch, bigRuntime.name, bigRuntime.simSec);
-        document.getElementById('bvSvg').innerHTML = buildSvgPose(bigRuntime.arch, bAlpha, true, true, ps.side);
+        document.getElementById('bvSvg').innerHTML = buildSvgPose(bigRuntime.arch, bAlpha, true, true, ps.side, bigRuntime.angle);
         const sb2 = document.getElementById('bvSideBadge');
         sb2.textContent = ps.side ? (ps.side === 'R' ? '▶ ' : '◀ ') + ps.text : '';
         sb2.className = 'bv-sidebadge ' + (ps.side || '');
@@ -4238,6 +4644,16 @@
       document.getElementById('btnModalSlowMo').addEventListener('click', () => {
         modalRuntime.slowMo = !modalRuntime.slowMo;
         document.getElementById('btnModalSlowMo').textContent = modalRuntime.slowMo ? '0.5x Slow-Mo: ON' : '0.5x Slow-Mo: Off';
+      });
+      document.querySelectorAll('#modalAngleTabs .angle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          syncAngleUI(btn.dataset.angle);
+        });
+      });
+      document.querySelectorAll('#bvAngleTabs .bv-angle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          syncAngleUI(btn.dataset.bvAngle);
+        });
       });
 
       // 17. Event Delegation for Dynamically Rendered Day Buttons & Exercise Controls
